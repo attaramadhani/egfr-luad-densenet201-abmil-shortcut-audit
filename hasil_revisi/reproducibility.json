@@ -1,0 +1,32 @@
+{
+  "colab_data_signature": "7e86caa80d12",
+  "environment": {
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "python": "3.12.3",
+    "pytorch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "cudnn": null,
+    "cudnn_note": "to be populated via torch.backends.cudnn.version() on RunPod stage env/det_check"
+  },
+  "colab_original": {
+    "oof_auc_s42": 0.774375,
+    "holdout_auc_s42": 0.7133333333333334
+  },
+  "runpod_retrain_s42": {
+    "oof_auc_s42": 0.7808333333333334,
+    "holdout_auc_s42": 0.6933333333333334,
+    "holdout_ci95": [
+      0.4866666666666667,
+      0.8733333333333334
+    ],
+    "perm_p_two_sided": 0.07334633268336584,
+    "no_ties": true,
+    "n_unique_holdout": 40
+  },
+  "comparison": {
+    "holdout_pearson_corr_vs_colab": 0.9911814737122453,
+    "oof_pearson_corr_vs_colab": 0.926558223980839,
+    "legacy_checkpoint_eval_max_abs_diff": 2.9390716527188943e-08,
+    "legacy_checkpoint_eval_auc_on_runpod": 0.7133333333333334
+  }
+}

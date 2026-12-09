@@ -1,0 +1,148 @@
+== R1.3 site x class table written: 26 sites
+== R1.3 baselines (OHE handle_unknown=ignore; log10K standardised in-fold; intercept; C=1)
+baseline  dev_OOF_patients_from_unseen_site  holdout_patients_from_unseen_site
+    site                                  7                                  0
+   count                                  7                                  0
+    both                                  7                                  0
+   OOF      dense_s42  AUROC = 0.774
+   OOF      bl_site    AUROC = 0.579
+   OOF      bl_count   AUROC = 0.689
+   OOF      bl_both    AUROC = 0.686
+   OOF      model - bl_site: +0.196 (paired boot CI +0.068 to +0.326)
+   OOF      model - bl_count: +0.085 (paired boot CI -0.042 to +0.219)
+   OOF      model - bl_both: +0.089 (paired boot CI -0.036 to +0.214)
+   Hold-out dense_s42  AUROC = 0.713
+   Hold-out bl_site    AUROC = 0.713
+   Hold-out bl_count   AUROC = 0.677
+   Hold-out bl_both    AUROC = 0.647
+   Hold-out model - bl_site: +0.000 (paired boot CI -0.262 to +0.268)
+   Hold-out model - bl_count: +0.037 (paired boot CI -0.190 to +0.280)
+   Hold-out model - bl_both: +0.067 (paired boot CI -0.207 to +0.357)
+== R1.3 within-mixed-site
+   {"set": "OOF", "score": "dense_s42", "n_mixed_sites": 15, "n_patients": 133, "n_mutant": 37, "n_pairs_within_site": 257, "pooled_AUROC_mixed_sites": 0.7804054054054054, "pooled_CI": [0.6911599099099099, 0.8586711711711711], "site_stratified_AUROC": 0.7976653696498055, "site_stratified_CI_site_bootstrap": [0.6830052759740259, 0.8701876141457745]}
+   {"set": "Hold-out", "score": "dense_s42", "n_mixed_sites": 3, "n_patients": 11, "n_mutant": 3, "n_pairs_within_site": 8, "pooled_AUROC_mixed_sites": 0.5833333333333333, "pooled_CI": [0.125, 1.0], "site_stratified_AUROC": 0.625, "site_stratified_CI_site_bootstrap": [0.0, 1.0]}
+   {"set": "OOF", "score": "bl_count", "n_mixed_sites": 15, "n_patients": 133, "n_mutant": 37, "n_pairs_within_site": 257, "pooled_AUROC_mixed_sites": 0.6686373873873874, "pooled_CI": [0.5439118806306307, 0.7905405405405406], "site_stratified_AUROC": 0.5797665369649806, "site_stratified_CI_site_bootstrap": [0.38544207562349153, 0.7841736084816358]}
+   {"set": "Hold-out", "score": "bl_count", "n_mixed_sites": 3, "n_patients": 11, "n_mutant": 3, "n_pairs_within_site": 8, "pooled_AUROC_mixed_sites": 0.16666666666666666, "pooled_CI": [0.0, 0.5], "site_stratified_AUROC": 0.125, "site_stratified_CI_site_bootstrap": [0.0, 0.5]}
+== R1.4 adjusted OOF regression
+          coef     SE  OR_per_SD  Wald_low  Wald_high      p
+const   -1.403  0.231      0.246     0.156      0.387  0.000
+x_model  0.964  0.228      2.622     1.678      4.096  0.000
+x_logK  -0.520  0.206      0.595     0.397      0.891  0.012
+x_site   0.251  0.207      1.286     0.857      1.929  0.225
+{
+ "n": 160,
+ "events": 40,
+ "events_per_parameter": 13.333333333333334,
+ "McFadden_R2": 0.2231189232332792,
+ "VIF": {
+  "x_model": 1.1177311644421728,
+  "x_logK": 1.1784169468273964,
+  "x_site": 1.0604725543442204
+ },
+ "max_Cooks_D": 0.10673834081681202,
+ "n_Cooks_gt_4_over_n": 14,
+ "HosmerLemeshow_chi2": 9.332156068285345,
+ "HosmerLemeshow_p": 0.3150550660929943,
+ "corr_spearman": {
+  "x_model": {
+   "x_model": 1.0,
+   "x_logK": -0.339,
+   "x_site": 0.092
+  },
+  "x_logK": {
+   "x_model": -0.339,
+   "x_logK": 1.0,
+   "x_site": -0.233
+  },
+  "x_site": {
+   "x_model": 0.092,
+   "x_logK": -0.233,
+   "x_site": 1.0
+  }
+ },
+ "OR_model_patient_bootstrap_CI": [
+  1.7652070234564103,
+  4.578038287826591
+ ],
+ "OR_model_fold_cluster_bootstrap_CI": [
+  2.1435937555001514,
+  4.673647538208953
+ ],
+ "standardisation": "mean/SD estimated on the 160 OOF cases; re-estimated in every bootstrap resample",
+ "logit_clip": [
+  1e-06,
+  0.999999
+ ]
+}
+== R1.5 matching
+        set ratio        order  seed caliper_sd  replace    n  n_mutant  AUROC_model  AUROC_site  AUROC_count  SMD_log10K  median_K_mut  median_K_wt  MW_p_log10K  site_TVD  site_CramersV  delta_model_minus_bl_site                            delta_bl_site_CI  delta_model_minus_bl_count                             delta_bl_count_CI
+0       OOF   1:1  ascending_K    42       None    False   80        40        0.794       0.558        0.539      -0.192       32992.0      35838.0        0.343      0.45          0.564                      0.236   (0.08967968750000004, 0.3809843749999997)                       0.256    (0.14312500000000006, 0.35750000000000004)
+1       OOF   1:2  ascending_K    42       None    False  120        40        0.783       0.570        0.642      -0.518       32992.0      49059.5        0.006      0.45          0.535                      0.213  (0.08103125000000008, 0.34609374999999987)                       0.142          (0.020921874999999947, 0.2556328125)
+2       OOF   1:1       random    42       None    False   80        40        0.794       0.558        0.539      -0.192       32992.0      35838.0        0.343      0.45          0.564                      0.236          (0.09467968750000003, 0.388453125)                       0.256                (0.14748437499999997, 0.36375)
+3       OOF   1:2       random    42       None    False  120        40        0.783       0.570        0.642      -0.518       32992.0      49059.5        0.006      0.45          0.535                      0.213   (0.07374218749999988, 0.3628437499999998)                       0.142           (0.01966406249999997, 0.2500078125)
+4  Hold-out   1:1  ascending_K    42       None    False   20        10        0.790       0.635        0.510      -0.073       44291.0      45351.5        0.970      0.90          0.922                      0.155  (-0.20000000000000007, 0.4699999999999999)                       0.280                   (0.06000000000000005, 0.45)
+5  Hold-out   1:2  ascending_K    42       None    False   30        10        0.730       0.668        0.590      -0.352       44291.0      50869.0        0.441      0.75          0.837                      0.062               (-0.21500000000000008, 0.345)                       0.140  (-0.040000000000000036, 0.24012499999999942)
+6  Hold-out   1:1       random    42       None    False   20        10        0.790       0.635        0.510      -0.073       44291.0      45351.5        0.970      0.90          0.922                      0.155  (-0.18012500000000004, 0.4999999999999999)                       0.280     (0.09999999999999998, 0.4600000000000001)
+7  Hold-out   1:2       random    42       None    False   30        10        0.720       0.645        0.550      -0.091       44291.0      48980.0        0.676      0.75          0.844                      0.075   (-0.2300000000000001, 0.4225624999999997)                       0.170  (-0.025000000000000133, 0.32500000000000007)
+== R1.6 per-seed hold-out AUROC
+     seed  holdout_AUROC
+dense_s42          0.713
+dense_s43          0.690
+dense_s44          0.620
+dense_s45          0.680
+dense_s46          0.667
+   mean 0.674  SD 0.035  range 0.620-0.713
+== R1.7 tests
+{
+ "set": "Hold-out seed 42",
+ "n_mutant": 10,
+ "n_wildtype": 30,
+ "AUROC": 0.7133333333333334,
+ "U": 214.0,
+ "ties_in_scores": false,
+ "DeLong_SE": 0.1063605121064535,
+ "DeLong_p_two_sided": 0.04488218884448331,
+ "exactMW_p_one_sided_greater": 0.023053580241735636,
+ "exactMW_p_two_sided": 0.04610716048347127,
+ "perm_p_one_sided_greater": 0.02359882005899705,
+ "perm_p_two_sided_abs": 0.04424778761061947,
+ "boot_CI_low": 0.50325,
+ "boot_CI_high": 0.8966666666666666,
+ "boot_valid_resamples": 2000,
+ "boot_scheme": "stratified by class, percentile, 2000 resamples"
+}
+!! fixedk_pred.csv tidak ada: dekomposisi Monte Carlo vs seed dilewati
+== R2.3 case-selection trimming
+        set  WT_K_cap_quantile_of_mutant_K      K_cap    n  n_mutant  AUROC_model                                         CI  AUROC_count  AUROC_site
+0       OOF                           1.00  165616.00  160        40        0.774          (0.6918750000000001, 0.852296875)        0.689       0.579
+1       OOF                           0.90  100142.10  152        40        0.766    (0.674771205357143, 0.8477678571428572)        0.674       0.577
+2       OOF                           0.75   61238.50   97        40        0.737   (0.6302631578947369, 0.8329166666666666)        0.564       0.569
+3  Hold-out                           1.00   90009.00   33        10        0.709  (0.48695652173913045, 0.8956521739130435)        0.578       0.709
+4  Hold-out                           0.90   77781.60   31        10        0.724   (0.5142857142857142, 0.9142857142857143)        0.548       0.693
+5  Hold-out                           0.75   55897.25   23        10        0.631   (0.3923076923076923, 0.8615384615384615)        0.377       0.662
+== R2.5 UNI vs DenseNet201 (paired, same 40 cases)
+ seed  AUROC_UNI  AUROC_Dense  delta                                     boot_CI  DeLong_p  DeLong_p_Holm
+   42      0.783        0.713  0.070 (-0.18666666666666676, 0.32666666666666677)     0.618          0.738
+   43      0.803        0.690  0.113                (-0.13, 0.34691666666666543)     0.369          0.738
+   44      0.837        0.620  0.217  (0.036666666666666625, 0.4033333333333333)     0.027          0.133
+   45      0.810        0.680  0.130 (-0.06000000000000005, 0.33000000000000007)     0.219          0.657
+   46      0.833        0.667  0.167  (-0.02666666666666662, 0.3833333333333332)     0.137          0.549
+{
+ "AUROC_of_averaged_pred_UNI": 0.8233333333333333,
+ "AUROC_of_averaged_pred_Dense": 0.6766666666666666,
+ "delta_averaged_pred": 0.14666666666666672,
+ "delta_averaged_pred_CI": [
+  -0.05666666666666664,
+  0.34333333333333327
+ ],
+ "DeLong_p_averaged": 0.18434301819587295,
+ "mean_seed_AUROC_UNI": 0.8133333333333332,
+ "SD_UNI": 0.022110831935702673,
+ "mean_seed_AUROC_Dense": 0.6739999999999999,
+ "SD_Dense": 0.034673076330522315,
+ "mean_seed_delta": 0.13933333333333336,
+ "mean_seed_delta_CI": [
+  -0.04801666666666669,
+  0.3326666666666666
+ ]
+}

@@ -21,6 +21,7 @@ TCGA-LUAD-WSI/
 *.h5
 *.hdf5
 !checkpoints/*.pt
+!checkpoints/**/*.pt
 !checkpoints/.gitkeep
 
 # Secrets, tokens, environment files

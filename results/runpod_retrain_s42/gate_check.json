@@ -1,0 +1,27 @@
+{
+ "best_key": "wbce|attention|h256|a128|d0.25|lr0.0001|wd1e-05",
+ "best_cfg": {
+  "hidden": 256,
+  "attn": 128,
+  "dropout": 0.25,
+  "lr": 0.0001,
+  "wd": 1e-05,
+  "pooling": "attention",
+  "loss": "wbce",
+  "gamma": 2.0,
+  "alpha": "none"
+ },
+ "cv_foldwise_mean": 0.8270833333333334,
+ "cv_foldwise_sd": 0.08910665328538729,
+ "oof_auc_s42": 0.7808333333333334,
+ "holdout_auc_s42": 0.6933333333333334,
+ "holdout_ci95": [
+  0.4866666666666667,
+  0.8733333333333334
+ ],
+ "perm_p_two_sided": 0.07334633268336584,
+ "no_ties": true,
+ "n_unique_holdout": 40,
+ "holdout_max_abs_diff_vs_lama": 0.24237105430870054,
+ "oof_max_abs_diff_vs_lama": 0.8415823578834534
+}

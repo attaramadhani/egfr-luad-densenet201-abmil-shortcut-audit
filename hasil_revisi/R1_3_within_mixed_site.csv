@@ -1,0 +1,5 @@
+set,score,n_mixed_sites,n_patients,n_mutant,n_pairs_within_site,pooled_AUROC_mixed_sites,pooled_CI,site_stratified_AUROC,site_stratified_CI_site_bootstrap
+OOF,dense_s42,15,133,37,257,0.7804054054054054,"(np.float64(0.6911599099099099), np.float64(0.8586711711711711))",0.7976653696498055,"(np.float64(0.6830052759740259), np.float64(0.8701876141457745))"
+Hold-out,dense_s42,3,11,3,8,0.5833333333333333,"(np.float64(0.125), np.float64(1.0))",0.625,"(np.float64(0.0), np.float64(1.0))"
+OOF,bl_count,15,133,37,257,0.6686373873873874,"(np.float64(0.5439118806306307), np.float64(0.7905405405405406))",0.5797665369649806,"(np.float64(0.38544207562349153), np.float64(0.7841736084816358))"
+Hold-out,bl_count,3,11,3,8,0.16666666666666666,"(np.float64(0.0), np.float64(0.5))",0.125,"(np.float64(0.0), np.float64(0.5))"

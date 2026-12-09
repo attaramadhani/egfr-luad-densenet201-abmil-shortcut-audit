@@ -1,0 +1,62 @@
+{
+  "config": {
+    "hidden": 256,
+    "attn": 128,
+    "dropout": 0.25,
+    "lr": 0.0001,
+    "wd": 1e-05,
+    "pooling": "attention",
+    "loss": "wbce",
+    "gamma": 2.0,
+    "alpha": "none"
+  },
+  "cv_key": "wbce|attention|h256|a128|d0.25|lr0.0001|wd1e-05",
+  "loss_name": "Class-Weighted BCE",
+  "epochs_final": 21,
+  "cap": "tidak ada (seluruh patch)",
+  "metrics": {
+    "AUC": 0.7133333333333334,
+    "Accuracy": 0.75,
+    "Precision": 0.5,
+    "Recall": 0.6,
+    "F1": 0.5454545454545454,
+    "Specificity": 0.8
+  },
+  "auc_ci95": [
+    0.4959931623931624,
+    0.9107886904761904
+  ],
+  "n_boot": 1000,
+  "n_boot_dibuang": 0,
+  "confusion": {
+    "TN": 24,
+    "FP": 6,
+    "FN": 4,
+    "TP": 6
+  },
+  "t_train_final": 34.36357199400027,
+  "vram_train_final": 44569.13525390625,
+  "t_test": 0.18239896999966732,
+  "vram_test": 43717.41650390625,
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "params": {
+    "max_epoch": 50,
+    "patience": 10,
+    "weight_decay": 1e-05,
+    "optimizer": "Adam",
+    "bag_per_update": 1,
+    "dropout": "setelah ReLU pada proyeksi",
+    "focal_alpha": "none",
+    "ekstraksi_presisi": "amp16",
+    "cap": "tidak ada (seluruh patch)",
+    "penyimpanan_bag": "gpu",
+    "epoch_final": "median best_epoch 5 fold",
+    "threshold": 0.5
+  },
+  "attention": {
+    "semua_nonneg": true,
+    "semua_sum1": true,
+    "median_max_x_K": 20020.9228515625,
+    "median_norm_entropy": 0.25670787316186683
+  }
+}

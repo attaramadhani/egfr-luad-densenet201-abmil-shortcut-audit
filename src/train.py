@@ -38,6 +38,23 @@ DROP_GRID = [0.10, 0.25, 0.50]
 LR_GRID = [1e-4, 5e-5]
 
 
+def enable_determinism(seed: int | None = None):
+    """Enforce deterministic CUDA/cuBLAS execution for RunPod reproducibility."""
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    if HAVE_TORCH:
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        torch.use_deterministic_algorithms(True)
+    if seed is not None:
+        random.seed(seed)
+        np.random.seed(seed)
+        if HAVE_TORCH:
+            torch.manual_seed(seed)
+            torch.cuda.manual_seed_all(seed)
+
+
 class Exp:
     """Legacy Sel 9 experiment engine parameterized via C['paths']['A']."""
 
@@ -57,9 +74,7 @@ class Exp:
         self.splits = C["splits"]
         self.man = C["man"]
 
-        torch.manual_seed(self.seed)
-        torch.backends.cudnn.deterministic = True
-        torch.backends.cudnn.benchmark = False
+        enable_determinism(self.seed)
 
         self.load_bags()
         tag = self.A.tag if self.IN_DIM == 1920 else f"{self.A.tag}-{self.BACKBONE}"
@@ -179,10 +194,7 @@ class Exp:
     def train_model(self, cfg: dict, train_ids, val_ids=None, fixed_epochs: int | None = None, seed: int | None = None):
         if seed is None:
             seed = self.seed
-        random.seed(seed)
-        np.random.seed(seed)
-        torch.manual_seed(seed)
-        torch.cuda.manual_seed_all(seed)
+        enable_determinism(seed)
         model = MILNet(self.IN_DIM, cfg["hidden"], cfg["attn"], cfg["dropout"], cfg["pooling"]).to(self.dev)
         opt = torch.optim.Adam(model.parameters(), lr=cfg["lr"], weight_decay=cfg["wd"])
         loss_fn = self.make_loss(cfg, train_ids)

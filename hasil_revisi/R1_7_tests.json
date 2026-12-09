@@ -1,0 +1,18 @@
+{
+ "set": "Hold-out seed 42",
+ "n_mutant": 10,
+ "n_wildtype": 30,
+ "AUROC": 0.7133333333333334,
+ "U": 214.0,
+ "ties_in_scores": false,
+ "DeLong_SE": 0.1063605121064535,
+ "DeLong_p_two_sided": 0.04488218884448331,
+ "exactMW_p_one_sided_greater": 0.023053580241735636,
+ "exactMW_p_two_sided": 0.04610716048347127,
+ "perm_p_one_sided_greater": 0.02359882005899705,
+ "perm_p_two_sided_abs": 0.04424778761061947,
+ "boot_CI_low": 0.50325,
+ "boot_CI_high": 0.8966666666666666,
+ "boot_valid_resamples": 2000,
+ "boot_scheme": "stratified by class, percentile, 2000 resamples"
+}

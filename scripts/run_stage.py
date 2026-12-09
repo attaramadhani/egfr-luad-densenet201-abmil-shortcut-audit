@@ -1,25 +1,31 @@
 """Satu pintu untuk semua tahap GPU/CPU revisi IJIES 20267960 di RunPod.
 
+Alur Opsi 1 (Arahan Dr. Wahyudi Setiawan, 10 Desember 2026):
+- Jangkar Fase 1: checkpoints/colab_original/final_model_7e86caa80d12.pt & results/colab_original/
+- Training baru RunPod (det_check, p5, p3, export_uni) dijalankan dalam mode deterministik penuh.
+
 Jalankan dari root repo, SATU tahap per proses (supaya fitur DenseNet dan UNI tidak
 pernah dimuat bersamaan):
 
-    python scripts/run_stage.py --stage env
-    python scripts/run_stage.py --stage gate          # WAJIB lulus dulu (0,713 / 0,774 / 525.058)
-    python scripts/run_stage.py --stage export_dense  # model final seed 43-46 + checkpoint
-    python scripts/run_stage.py --stage export_uni    # UNI seed 42-46 hold-out + UNI OOF (P10)
-    python scripts/run_stage.py --stage p5            # model fold seed 42-44 + fixed-K
-    python scripts/run_stage.py --stage stats         # skrip statistik + Fig. 3 (CPU)
-    python scripts/run_stage.py --stage p11           # region removal (<1 jam)
-    python scripts/run_stage.py --stage p3_smoke      # WAJIB sebelum p3
-    nohup python scripts/run_stage.py --stage p3 > hasil_revisi/logs/p3.out 2>&1 &   # ±10 jam, auto-resume
+    python scripts/run_stage.py --stage stats         # Langkah 1 (CPU): statistik artefak Colab -> ringkasan.txt
+    python scripts/run_stage.py --stage env           # Cek lingkungan PyTorch/CUDA/cuDNN & 525.058 param
+    python scripts/run_stage.py --stage det_check     # Langkah 2: latih seed 42 dua kali (wajib identik 0.0)
+    python scripts/run_stage.py --stage p5            # Langkah 3: model fold 42-44 (deterministik) + fixed-K
+    python scripts/run_stage.py --stage p11           # Langkah 4: region removal pakai final_model_7e86caa80d12.pt
+    python scripts/run_stage.py --stage p3_smoke      # Prasyarat sebelum p3 penuh
+    nohup python scripts/run_stage.py --stage p3 > hasil_revisi/logs/p3.out 2>&1 &   # Langkah 5: nested CV 31 cfg
+    python scripts/run_stage.py --stage export_uni    # Langkah 6: P10 UNI OOF & 5-seed deterministik
 
 Setiap tahap menulis status ke hasil_revisi/stage_status.json.
 """
 from __future__ import annotations
 
+import os
+
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+
 import argparse
 import json
-import os
 import platform
 import subprocess
 import sys
@@ -37,17 +43,20 @@ from src.io_utils import load_config, log, write_software_versions  # noqa: E402
 
 OUT = ROOT / "hasil_revisi"
 STATUS = OUT / "stage_status.json"
+COLAB_MODEL = ROOT / "checkpoints/colab_original/final_model_7e86caa80d12.pt"
+COLAB_RESULT = ROOT / "checkpoints/colab_original/final_result_7e86caa80d12.json"
+COLAB_RESULTS_DIR = ROOT / "results/colab_original"
 
 
 def _status(stage: str, ok: bool, **info):
     OUT.mkdir(parents=True, exist_ok=True)
-    st = json.load(open(STATUS)) if STATUS.exists() else {}
+    st = json.load(open(STATUS, encoding="utf-8")) if STATUS.exists() else {}
     st[stage] = dict(ok=bool(ok), time=time.strftime("%Y-%m-%d %H:%M:%S"), **info)
-    json.dump(st, open(STATUS, "w"), indent=1, default=float)
+    json.dump(st, open(STATUS, "w", encoding="utf-8"), indent=1, default=float)
 
 
 def _require(stage: str):
-    st = json.load(open(STATUS)) if STATUS.exists() else {}
+    st = json.load(open(STATUS, encoding="utf-8")) if STATUS.exists() else {}
     if not st.get(stage, {}).get("ok"):
         raise SystemExit(f"ERROR: tahap '{stage}' belum lulus. Jalankan dulu: python scripts/run_stage.py --stage {stage}")
 
@@ -62,6 +71,25 @@ def _context(cfg):
 def _best(X):
     _, _, _, best_key, best_cfg, _ = X.run_all(train_missing=False)
     return best_key, best_cfg
+
+
+def _anchor_best_cfg(cfg) -> dict:
+    if COLAB_RESULT.exists():
+        return json.load(open(COLAB_RESULT, encoding="utf-8"))["config"]
+    gate_json = OUT / "gate_check.json"
+    if gate_json.exists():
+        return json.load(open(gate_json, encoding="utf-8"))["best_cfg"]
+    return dict(
+        hidden=cfg["abmil"]["hidden"],
+        attn=cfg["abmil"]["attn"],
+        dropout=cfg["abmil"]["dropout"],
+        lr=cfg["optim"]["lr"],
+        wd=cfg["optim"]["weight_decay"],
+        pooling=cfg["abmil"]["pooling"],
+        loss=cfg["abmil"]["loss"],
+        gamma=2.0,
+        alpha="none",
+    )
 
 
 def _load_final(X, cfg_model, ckpt):
@@ -80,13 +108,30 @@ def stage_env(cfg):
     import torch
 
     from src.abmil import MILNet, count_parameters
+    from src.train import enable_determinism
 
+    enable_determinism(cfg.get("seed", 42))
     v = write_software_versions(OUT / "software_versions.json")
+    v["cuda"] = torch.version.cuda
+    v["cudnn"] = torch.backends.cudnn.version()
+    json.dump(v, open(OUT / "software_versions.json", "w", encoding="utf-8"), indent=1, default=str)
+
+    repro_path = OUT / "reproducibility.json"
+    if repro_path.exists():
+        repro = json.load(open(repro_path, encoding="utf-8"))
+        repro.setdefault("environment", {})
+        repro["environment"]["cuda"] = v["cuda"]
+        repro["environment"]["cudnn"] = v["cudnn"]
+        repro["environment"].pop("cudnn_note", None)
+        json.dump(repro, open(repro_path, "w", encoding="utf-8"), indent=2)
+
     n = count_parameters(MILNet(cfg["encoder"]["in_dim"], cfg["abmil"]["hidden"], cfg["abmil"]["attn"], cfg["abmil"]["dropout"]))
     info = dict(versions=v, n_params=n, cuda=torch.cuda.is_available(),
                 gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
                 vram_gb=torch.cuda.get_device_properties(0).total_memory / 2**30 if torch.cuda.is_available() else 0,
-                ram_gb=psutil.virtual_memory().total / 2**30, host=platform.node())
+                ram_gb=psutil.virtual_memory().total / 2**30, host=platform.node(),
+                deterministic_algorithms=torch.are_deterministic_algorithms_enabled(),
+                cublas_workspace=os.environ.get("CUBLAS_WORKSPACE_CONFIG"))
     log(json.dumps(info, indent=1, default=str))
     ok = n == cfg["gate"]["n_params"] and info["cuda"]
     _status("env", ok, **info)
@@ -94,15 +139,64 @@ def stage_env(cfg):
         raise SystemExit(f"ERROR: parameter {n} != {cfg['gate']['n_params']} atau CUDA tidak aktif.")
 
 
+def stage_det_check(cfg):
+    """Langkah 2: latih seed 42 dua kali berturut-turut di RunPod mode deterministik. Keduanya wajib identik."""
+    import torch
+    from src.evaluate import auc_safe
+    from src.train import Exp
+
+    _require("env")
+    X = Exp(_context(cfg))
+    best_cfg = _anchor_best_cfg(cfg)
+    ep = int(cfg["optim"]["final_epochs"])
+    seed = int(cfg["seed"])
+    test_ids = list(X.splits["test"])
+
+    m1, _, _ = X.train_model(best_cfg, X.splits["dev"], None, fixed_epochs=ep, seed=seed)
+    sd1 = {k: v.detach().cpu().clone() for k, v in m1.state_dict().items()}
+    y1, p1 = X.predict(m1, test_ids)
+
+    m2, _, _ = X.train_model(best_cfg, X.splits["dev"], None, fixed_epochs=ep, seed=seed)
+    sd2 = {k: v.detach().cpu().clone() for k, v in m2.state_dict().items()}
+    y2, p2 = X.predict(m2, test_ids)
+
+    max_w_diff = float(max((sd1[k].float() - sd2[k].float()).abs().max().item() for k in sd1))
+    max_p_diff = float(np.max(np.abs(p1 - p2)))
+    ok = (max_w_diff == 0.0 and max_p_diff == 0.0)
+    res = dict(
+        seed=seed,
+        epochs=ep,
+        gpu=X.gpu,
+        pytorch=torch.__version__,
+        cuda=torch.version.cuda,
+        cudnn=torch.backends.cudnn.version(),
+        cublas_workspace=os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
+        deterministic_algorithms=torch.are_deterministic_algorithms_enabled(),
+        allow_tf32_matmul=torch.backends.cuda.matmul.allow_tf32,
+        allow_tf32_cudnn=torch.backends.cudnn.allow_tf32,
+        holdout_auc_run1=float(auc_safe(y1, p1)),
+        holdout_auc_run2=float(auc_safe(y2, p2)),
+        max_weight_diff=max_w_diff,
+        max_pred_diff=max_p_diff,
+        identical=ok,
+    )
+    json.dump(res, open(OUT / "determinism_check.json", "w", encoding="utf-8"), indent=2)
+    log(json.dumps(res, indent=2))
+    _status("det_check", ok, **res)
+    if not ok:
+        raise SystemExit(f"STOP: Uji determinisme GAGAL (max_w_diff={max_w_diff}, max_p_diff={max_p_diff}).")
+    log("UJI DETERMINISME LULUS (run 1 dan run 2 identik persis: diff = 0.0).")
+
+
 def stage_gate(cfg):
-    """Fase 1: reproduksi angka lama. Tidak ada tahap lain yang boleh jalan sebelum ini lulus."""
+    """Opsional/historis: verifikasi ulang hold-out & OOF seed 42 langsung dari awal."""
     from src.evaluate import auc_safe, boot_ci, check_no_ties, perm_test_auc
     from src.preprocessing import inspect_macenko_reference
     from src.train import Exp, _merge_col, export_cv_table, export_final_models, export_patients_csv, train_fold_models
 
     _require("env")
     C = _context(cfg)
-    json.dump(inspect_macenko_reference(C["paths"]), open(OUT / "macenko_reference_info.json", "w"), indent=1, default=str)
+    json.dump(inspect_macenko_reference(C["paths"]), open(OUT / "macenko_reference_info.json", "w", encoding="utf-8"), indent=1, default=str)
     X = Exp(C)
     best_key, best_cfg = _best(X)
     ep = int(cfg["optim"]["final_epochs"])
@@ -119,37 +213,20 @@ def stage_gate(cfg):
     lo, hi, _ = boot_ci(auc_safe, ho.label, ho.dense_s42, n=cfg["revision"]["boot_n"], seed=cfg["seed"])
     no_ties, n_uniq, _ = check_no_ties(ho.dense_s42)
 
-    # Bandingkan dengan prediksi lama yang tersimpan di Drive (bila ada)
-    cmp = {}
-    import glob
-    old_h = sorted(glob.glob(f"{C['paths']['DIR_HOLD']}/holdout_predictions_*.csv"))
-    old_o = sorted(glob.glob(f"{C['paths']['DIR_REV']}/C5_oof_predictions_*.csv"))
-    if old_h:
-        o = pd.read_csv(old_h[-1]).merge(ho, left_on="case_id", right_on="patient_id")
-        cmp["holdout_max_abs_diff_vs_lama"] = float((o.prob_mutant - o.dense_s42).abs().max())
-    if old_o:
-        o = pd.read_csv(old_o[-1]).merge(oof_df, left_on="case_id", right_on="patient_id")
-        cmp["oof_max_abs_diff_vs_lama"] = float((o.prob_mutant - o.dense_s42).abs().max())
-
     g = cfg["gate"]
     res = dict(best_key=best_key, best_cfg=best_cfg, cv_foldwise_mean=X.CV[best_key]["mean_auc"], cv_foldwise_sd=X.CV[best_key]["std_auc"],
                oof_auc_s42=a_oof, holdout_auc_s42=a_ho, holdout_ci95=[lo, hi], perm_p_two_sided=p_perm,
-               no_ties=no_ties, n_unique_holdout=n_uniq, **cmp)
+               no_ties=no_ties, n_unique_holdout=n_uniq)
     ok = (abs(a_ho - g["holdout_auc_s42"]) <= g["tol"] and abs(a_oof - g["oof_auc_s42"]) <= g["tol"] and no_ties)
-    json.dump(res, open(OUT / "gate_check.json", "w"), indent=1, default=float)
+    json.dump(res, open(OUT / "gate_check.json", "w", encoding="utf-8"), indent=1, default=float)
     log(json.dumps(res, indent=1, default=float))
     _status("gate", ok, **{k: res[k] for k in ("oof_auc_s42", "holdout_auc_s42", "perm_p_two_sided", "no_ties")})
-    if not ok:
-        raise SystemExit("STOP: angka lama TIDAK tereproduksi atau ada ties. Jangan lanjut; laporkan gate_check.json ke Pak Yudi.")
-    if abs(p_perm - g["perm_p_two_sided_approx"]) > 0.01:
-        log(f"PERINGATAN: p permutasi dua sisi {p_perm:.4f} jauh dari ~{g['perm_p_two_sided_approx']}. Laporkan.")
-    log("GERBANG LULUS.")
 
 
 def stage_export_dense(cfg):
     from src.train import Exp, export_final_models
 
-    _require("gate")
+    _require("det_check")
     X = Exp(_context(cfg))
     _, best_cfg = _best(X)
     seeds = [s for s in cfg["revision"]["five_seeds"] if s != 42]
@@ -158,72 +235,114 @@ def stage_export_dense(cfg):
 
 
 def stage_export_uni(cfg):
-    """UNI dimuat di proses terpisah (fitur DenseNet tidak ikut dimuat -> hemat memori).
-    Konfigurasi ABMIL = konfigurasi final DenseNet (dibaca dari gate_check.json), tanpa tuning ulang."""
+    """Langkah 6 (P10): UNI dimuat di proses terpisah dalam mode deterministik RunPod."""
     from src.train import ExpUNI, _merge_col, export_final_models, train_fold_models
 
-    _require("gate")
-    best_cfg = json.load(open(OUT / "gate_check.json"))["best_cfg"]
+    _require("det_check")
+    best_cfg = _anchor_best_cfg(cfg)
     Xu = ExpUNI(_context(cfg))
-    export_final_models(Xu, best_cfg, cfg["revision"]["five_seeds"], "uni", int(cfg["optim"]["final_epochs"]))
-    _, oof = train_fold_models(Xu, best_cfg, 42, save_dir=cfg["paths"]["model_store"])   # fold utama yang sama (P10)
+    det_store = Path(cfg["paths"]["model_store"]) / "deterministic"
+    # Simpan checkpoint & prediksi UNI RunPod deterministik terpisah agar hasil/colab_original tetap utuh
+    uni_dir = ROOT / "results/runpod_uni_det"
+    uni_dir.mkdir(parents=True, exist_ok=True)
+    import torch
+    ckpt_dir = ROOT / "checkpoints/runpod_det"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    test_ids = list(Xu.splits["test"])
+    ep = int(cfg["optim"]["final_epochs"])
+    for s in cfg["revision"]["five_seeds"]:
+        m, _, _ = Xu.train_model(best_cfg, Xu.splits["dev"], None, fixed_epochs=ep, seed=s)
+        torch.save(m.state_dict(), ckpt_dir / f"abmil_uni_s{s}.pt")
+        _, p = Xu.predict(m, test_ids)
+        _merge_col(uni_dir / "holdout_pred.csv", test_ids, f"uni_s{s}", p)
+        log(f"Model final UNI deterministik seed {s} tersimpan.")
+
+    _, oof = train_fold_models(Xu, best_cfg, 42, save_dir=det_store)
     _merge_col(ROOT / "results/uni_oof_pred.csv", list(oof), "uni_s42", list(oof.values()))
-    _status("export_uni", True)
+    _status("export_uni", True, model_store=str(det_store))
 
 
 def stage_p5(cfg):
+    """Langkah 3 (P5): fold & final model seed 42-44 deterministik di RunPod (checkpoint fold Colab tidak tersedia)."""
+    import torch
     from revision.egfr_revision_training import fixed_k_inference
     from src.train import Exp, _merge_col, train_fold_models
 
-    _require("gate")
-    _require("export_dense")
+    _require("det_check")
     X = Exp(_context(cfg))
-    _, best_cfg = _best(X)
-    pat = pd.read_csv("manifests/patients.csv")
-    Path("data").mkdir(exist_ok=True)
-    pat.to_csv("data/patients.csv", index=False)
-    for fn in ("oof_pred.csv", "holdout_pred.csv"):
-        pd.read_csv(f"results/{fn}").to_csv(f"data/{fn}", index=False)
+    best_cfg = _anchor_best_cfg(cfg)
+    pat_src = COLAB_RESULTS_DIR / "patients.csv" if (COLAB_RESULTS_DIR / "patients.csv").exists() else ROOT / "manifests/patients.csv"
+    pat = pd.read_csv(pat_src)
+
+    det_store = Path(cfg["paths"]["model_store"]) / "deterministic"
+    ckpt_dir = ROOT / "checkpoints/runpod_det"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    ep = int(cfg["optim"]["final_epochs"])
+
     fold_models, final_models = {}, {}
     for s in cfg["revision"]["fixed_k_seeds"]:
-        fold_models[s], oof = train_fold_models(X, best_cfg, s, save_dir=cfg["paths"]["model_store"])
-        _merge_col(Path("data/fullbag_oof_seeds.csv"), list(oof), f"dense_s{s}", list(oof.values()))
-        final_models[s] = _load_final(X, best_cfg, f"checkpoints/abmil_dense_s{s}.pt")
+        fold_models[s], oof = train_fold_models(X, best_cfg, s, save_dir=det_store)
+        _merge_col(ROOT / "results/fullbag_oof_seeds.csv", list(oof), f"dense_s{s}", list(oof.values()))
+        ckpt_path = ckpt_dir / f"abmil_dense_s{s}.pt"
+        if ckpt_path.exists():
+            final_models[s] = _load_final(X, best_cfg, ckpt_path)
+        else:
+            m, _, _ = X.train_model(best_cfg, X.splits["dev"], None, fixed_epochs=ep, seed=s)
+            torch.save(m.state_dict(), ckpt_path)
+            final_models[s] = m.eval()
+            log(f"Model final DenseNet deterministik seed {s} tersimpan ke {ckpt_path}.")
+
     fixed_k_inference(X, pat, fold_models, final_models, seeds=tuple(cfg["revision"]["fixed_k_seeds"]),
-                      n_runs=cfg["revision"]["fixed_k_runs"], K=cfg["revision"]["fixed_k"], out_csv="data/fixedk_pred.csv")
-    n = len(pd.read_csv("data/fixedk_pred.csv"))
-    _status("p5", n == 200 * len(cfg["revision"]["fixed_k_seeds"]) * cfg["revision"]["fixed_k_runs"], rows=n)
-    pd.read_csv("data/fixedk_pred.csv").to_csv("results/fixedk_pred.csv", index=False)
+                      n_runs=cfg["revision"]["fixed_k_runs"], K=cfg["revision"]["fixed_k"], out_csv="results/fixedk_pred.csv")
+    n = len(pd.read_csv("results/fixedk_pred.csv"))
+    _status("p5", n == 200 * len(cfg["revision"]["fixed_k_seeds"]) * cfg["revision"]["fixed_k_runs"],
+            rows=n, model_source="runpod_deterministic_s42_s44", model_store=str(det_store))
 
 
 def stage_stats(cfg):
-    _require("p5")
-    for c in ([sys.executable, "revision/egfr_revision_stats.py", "--data_dir", "data/", "--out_dir", "hasil_revisi/", "--results_dir", "results/"],
+    """Langkah 1 (CPU): jalankan egfr_revision_stats.py pada artefak Colab asli (+ fixedk_pred.csv bila sudah ada)."""
+    import shutil
+
+    src_dir = COLAB_RESULTS_DIR if COLAB_RESULTS_DIR.exists() else ROOT / "data"
+    Path("data").mkdir(exist_ok=True)
+    for fn in ("patients.csv", "oof_pred.csv", "holdout_pred.csv"):
+        p = src_dir / fn
+        if p.exists():
+            shutil.copy2(p, Path("data") / fn)
+    for extra in (ROOT / "results/fixedk_pred.csv", ROOT / "results/fullbag_oof_seeds.csv"):
+        if extra.exists():
+            shutil.copy2(extra, Path("data") / extra.name)
+
+    for c in ([sys.executable, "revision/egfr_revision_stats.py", "--data_dir", "data/", "--out_dir", "hasil_revisi/", "--results_dir", str(src_dir)],
               [sys.executable, "src/plots.py", "--per_seed_csv", "hasil_revisi/R1_6_per_seed_holdout.csv",
                "--out_path", "hasil_revisi/Fig3_revised.png", "--bars_csv", "hasil_revisi/fig3_bars.csv"]):
         log(" ".join(c))
         subprocess.run(c, check=True)
-    _status("stats", True)
+    _status("stats", True, data_source=str(src_dir), has_fixedk=(Path("data/fixedk_pred.csv").exists()))
 
 
 def stage_p11(cfg):
+    """Langkah 4 (P11): penghapusan patch memakai checkpoint Colab asli final_model_7e86caa80d12.pt."""
     from revision.egfr_revision_training import region_removal
     from revision.hooks import bind_hooks
     from src.train import Exp
 
-    _require("export_dense")
+    _require("env")
+    if not COLAB_MODEL.exists():
+        raise SystemExit(f"ERROR: checkpoint Colab asli tidak ditemukan: {COLAB_MODEL}")
     X = Exp(_context(cfg))
-    _, best_cfg = _best(X)
+    best_cfg = _anchor_best_cfg(cfg)
     bind_hooks(X)
-    pat = pd.read_csv("manifests/patients.csv")
+    pat_src = COLAB_RESULTS_DIR / "patients.csv" if (COLAB_RESULTS_DIR / "patients.csv").exists() else ROOT / "manifests/patients.csv"
+    pat = pd.read_csv(pat_src)
     hold = pat[pat.split == "holdout"].copy()
     K_of = {pid: len(X.bag(pid)) for pid in hold.patient_id}
-    res = region_removal(_load_final(X, best_cfg, "checkpoints/abmil_dense_s42.pt"), hold, K_of,
+    res = region_removal(_load_final(X, best_cfg, COLAB_MODEL), hold, K_of,
                          fractions=tuple(cfg["revision"]["region_removal_fractions"]),
                          n_random=cfg["revision"]["region_removal_n_random"], seed=cfg["seed"],
                          out_dir="hasil_revisi/region_removal")
     log(res)
-    _status("p11", True)
+    _status("p11", True, model=str(COLAB_MODEL))
 
 
 def _nested(cfg, smoke: bool):
@@ -231,10 +350,11 @@ def _nested(cfg, smoke: bool):
     from revision.hooks import bind_hooks
     from src.train import Exp
 
-    _require("gate")
+    _require("det_check")
     X = Exp(_context(cfg))
     bind_hooks(X)
-    dev = pd.read_csv("manifests/patients.csv").query("split == 'dev'").copy()
+    pat_src = COLAB_RESULTS_DIR / "patients.csv" if (COLAB_RESULTS_DIR / "patients.csv").exists() else ROOT / "manifests/patients.csv"
+    dev = pd.read_csv(pat_src).query("split == 'dev'").copy()
     rv = cfg["revision"]
     if smoke:  # 2 konfigurasi x 2 outer fold: hanya memastikan hook & resume bekerja
         orig = (ert.LOSSES, ert.GRID, ert.POOLS)
@@ -257,7 +377,8 @@ def _nested(cfg, smoke: bool):
     _status("p3", True, summary=s)
 
 
-STAGES = dict(env=stage_env, gate=stage_gate, export_dense=stage_export_dense, export_uni=stage_export_uni,
+STAGES = dict(env=stage_env, det_check=stage_det_check, gate=stage_gate,
+              export_dense=stage_export_dense, export_uni=stage_export_uni,
               p5=stage_p5, stats=stage_stats, p11=stage_p11,
               p3_smoke=lambda c: _nested(c, True), p3=lambda c: _nested(c, False))
 
