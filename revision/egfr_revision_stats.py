@@ -234,9 +234,21 @@ def _design(train, test, kind):
 
 
 def fit_baseline(train, test, kind, spec=BaselineSpec()):
+    import inspect
     Xtr, Xte = _design(train, test, kind)
-    m = LogisticRegression(C=spec.C, penalty=spec.penalty, fit_intercept=spec.fit_intercept,
-                           class_weight=spec.class_weight, solver=spec.solver, max_iter=spec.max_iter)
+    sig = inspect.signature(LogisticRegression.__init__).parameters
+    kw = dict(C=spec.C, fit_intercept=spec.fit_intercept,
+              class_weight=spec.class_weight, solver=spec.solver, max_iter=spec.max_iter)
+    if "penalty" in sig:
+        if spec.penalty != "l2":
+            kw["penalty"] = spec.penalty
+    elif spec.penalty == "l1":
+        kw["l1_ratio"] = 1.0
+    elif spec.penalty is None:
+        kw["C"] = np.inf
+    else:
+        kw["l1_ratio"] = 0.0
+    m = LogisticRegression(**kw)
     m.fit(Xtr, train["label"].values)
     return m.predict_proba(Xte)[:, 1], m.decision_function(Xte)
 
