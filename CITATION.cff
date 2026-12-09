@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this software or the revision audit scripts, please cite it as below."
+title: "Shortcut-Audited EGFR Mutation Prediction from Lung Adenocarcinoma Slides Using Frozen DenseNet201"
+type: software
+version: "1.1.0"
+date-released: "2026-12-09"
+license: MIT
+repository-code: "https://github.com/attaramadhani/egfr-luad-densenet201-abmil-shortcut-audit"
+authors:
+  - family-names: "Setiawan"
+    given-names: "Wahyudi"
+    affiliation: "Department of Information Systems, Faculty of Engineering, Universitas Trunojoyo Madura"
+    email: "wsetiawan@trunojoyo.ac.id"
+  - family-names: "Romadhoni"
+    given-names: "Natasya Haidar"
+    affiliation: "Universitas Trunojoyo Madura"
+  - family-names: "Alfaini"
+    given-names: "Muhammad Fajri"
+    affiliation: "Universitas Trunojoyo Madura"
+  - family-names: "Putri"
+    given-names: "Deka Miftalia Anugrah"
+    affiliation: "Universitas Trunojoyo Madura"
+  - family-names: "Ramadhani"
+    given-names: "Attala Alif"
+    affiliation: "Universitas Trunojoyo Madura"
+keywords:
+  - computational pathology
+  - whole slide image
+  - EGFR mutation
+  - lung adenocarcinoma
+  - TCGA-LUAD
+  - DenseNet201
+  - multiple instance learning
+  - ABMIL
+  - shortcut learning
+abstract: "Leakage-controlled and shortcut-audited pipeline for predicting EGFR mutation status from H&E whole-slide images of TCGA-LUAD using frozen ImageNet DenseNet201 (and pathology foundation model UNI as comparator) with Attention-Based Multiple Instance Learning (ABMIL)."

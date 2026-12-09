@@ -1,0 +1,43 @@
+# Whole-slide images, raw archives, and large feature bags (NEVER commit)
+*.svs
+*.tiff
+*.tif
+*.ndpi
+*.scn
+*.zip
+*.tar.gz
+*.npz
+features*/
+selection*/
+Patches*/
+TCGA-LUAD-WSI/
+
+# Model weights & large binaries (allow small ABMIL checkpoints only)
+*.pt
+*.pth
+*.bin
+*.onnx
+*.h5
+*.hdf5
+!checkpoints/*.pt
+!checkpoints/.gitkeep
+
+# Secrets, tokens, environment files
+.env
+.env.*
+*token*
+*.key
+kaggle.json
+
+# Scratch / intermediate local data directory (created at runtime)
+data/
+
+# Python / Jupyter / Test caches
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+desktop.ini
