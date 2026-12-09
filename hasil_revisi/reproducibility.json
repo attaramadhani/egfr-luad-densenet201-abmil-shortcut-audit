@@ -5,8 +5,7 @@
     "python": "3.12.3",
     "pytorch": "2.8.0+cu128",
     "cuda": "12.8",
-    "cudnn": null,
-    "cudnn_note": "to be populated via torch.backends.cudnn.version() on RunPod stage env/det_check"
+    "cudnn": 91002
   },
   "colab_original": {
     "oof_auc_s42": 0.774375,

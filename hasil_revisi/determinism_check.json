@@ -1,0 +1,17 @@
+{
+  "seed": 42,
+  "epochs": 21,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "pytorch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "cudnn": 91002,
+  "cublas_workspace": ":4096:8",
+  "deterministic_algorithms": true,
+  "allow_tf32_matmul": false,
+  "allow_tf32_cudnn": false,
+  "holdout_auc_run1": 0.7033333333333334,
+  "holdout_auc_run2": 0.7033333333333334,
+  "max_weight_diff": 0.0,
+  "max_pred_diff": 0.0,
+  "identical": true
+}
