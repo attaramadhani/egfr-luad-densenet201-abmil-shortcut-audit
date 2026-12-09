@@ -3,6 +3,8 @@
 #   bash scripts/runpod_sync_data.sh                # dari Drive Atta (<target>/komputasi), setelah drive_copy_to_target.sh
 #   bash scripts/runpod_sync_data.sh --from-source  # langsung dari folder Natasya/Alven (tanpa kuota Drive Atta)
 set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
 R="${RCLONE_REMOTE:-gdrive}"
 DATA=/workspace/data
 FLAGS=(--transfers 8 --checkers 16 --drive-acknowledge-abuse -P)
@@ -28,4 +30,5 @@ fi
 echo "Cek:"
 ls "$DATA/EGFR_DenseNet201_ABMIL_py/features_all_amp16" | wc -l        # harus 200
 ls "$DATA/EGFR_DenseNet201_ABMIL_py/features_all_uni_amp16" | wc -l    # harus 200
+ls -lh "$DATA/TCGA-LUAD-WSI/Patches_Macenko/zip_index.csv" "$DATA/TCGA-LUAD-WSI/Patches_Macenko/macenko_summary.csv"
 du -sh "$DATA"/*
