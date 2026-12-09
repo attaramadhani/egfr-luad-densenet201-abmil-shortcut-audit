@@ -1,0 +1,10 @@
+{
+  "oof_fold_models": "runpod_deterministic_s42_s44",
+  "holdout_seed42_model": "/workspace/egfr-luad-densenet201-abmil-shortcut-audit/checkpoints/colab_original/final_model_7e86caa80d12.pt",
+  "holdout_seed43_44_models": "runpod_deterministic_s43_s44",
+  "model_store": "/workspace/data/model_fold/deterministic",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.8.0+cu128",
+  "cuda_version": "12.8",
+  "cudnn_version": 91002
+}

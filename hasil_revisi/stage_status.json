@@ -1,0 +1,75 @@
+{
+ "env": {
+  "ok": true,
+  "time": "2026-12-09 22:32:29",
+  "versions": {
+   "python": "3.12.3",
+   "torch": "2.8.0+cu128",
+   "sklearn": "1.10.0",
+   "numpy": "2.5.2",
+   "scipy": "1.18.1",
+   "openslide": "not_installed",
+   "cuda": "12.8",
+   "cudnn": 91002
+  },
+  "n_params": 525058,
+  "cuda": true,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "vram_gb": 94.972412109375,
+  "ram_gb": 1511.2162475585938,
+  "host": "754ad995b954",
+  "deterministic_algorithms": true,
+  "cublas_workspace": ":4096:8"
+ },
+ "gate": {
+  "ok": false,
+  "time": "2026-12-09 12:23:04",
+  "oof_auc_s42": 0.7808333333333334,
+  "holdout_auc_s42": 0.6933333333333334,
+  "perm_p_two_sided": 0.07334633268336584,
+  "no_ties": true
+ },
+ "det_check": {
+  "ok": true,
+  "time": "2026-12-09 20:33:38",
+  "seed": 42,
+  "epochs": 21,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "pytorch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "cudnn": 91002,
+  "cublas_workspace": ":4096:8",
+  "deterministic_algorithms": true,
+  "allow_tf32_matmul": false,
+  "allow_tf32_cudnn": false,
+  "holdout_auc_run1": 0.7033333333333334,
+  "holdout_auc_run2": 0.7033333333333334,
+  "max_weight_diff": 0.0,
+  "max_pred_diff": 0.0,
+  "identical": true
+ },
+ "p5": {
+  "ok": true,
+  "time": "2026-12-09 22:40:22",
+  "rows": 3000,
+  "oof_fold_models": "runpod_deterministic_s42_s44",
+  "holdout_seed42_model": "/workspace/egfr-luad-densenet201-abmil-shortcut-audit/checkpoints/colab_original/final_model_7e86caa80d12.pt",
+  "holdout_seed43_44_models": "runpod_deterministic_s43_s44",
+  "model_store": "/workspace/data/model_fold/deterministic",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.8.0+cu128",
+  "cuda_version": "12.8",
+  "cudnn_version": 91002
+ },
+ "stats": {
+  "ok": true,
+  "time": "2026-12-09 22:43:20",
+  "data_source": "/workspace/egfr-luad-densenet201-abmil-shortcut-audit/results/colab_original",
+  "has_fixedk": true
+ },
+ "p11": {
+  "ok": true,
+  "time": "2026-12-09 22:45:33",
+  "model": "/workspace/egfr-luad-densenet201-abmil-shortcut-audit/checkpoints/colab_original/final_model_7e86caa80d12.pt"
+ }
+}

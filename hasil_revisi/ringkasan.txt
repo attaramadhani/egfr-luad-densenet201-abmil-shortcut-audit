@@ -12,10 +12,10 @@ baseline  dev_OOF_patients_from_unseen_site  holdout_patients_from_unseen_site
    OOF      model - bl_count: +0.085 (paired boot CI -0.042 to +0.219)
    OOF      model - bl_both: +0.089 (paired boot CI -0.036 to +0.214)
    Hold-out dense_s42  AUROC = 0.713
-   Hold-out bl_site    AUROC = 0.713
+   Hold-out bl_site    AUROC = 0.715
    Hold-out bl_count   AUROC = 0.677
    Hold-out bl_both    AUROC = 0.647
-   Hold-out model - bl_site: +0.000 (paired boot CI -0.262 to +0.268)
+   Hold-out model - bl_site: -0.002 (paired boot CI -0.263 to +0.270)
    Hold-out model - bl_count: +0.037 (paired boot CI -0.190 to +0.280)
    Hold-out model - bl_both: +0.067 (paired boot CI -0.207 to +0.357)
 == R1.3 within-mixed-site
@@ -36,10 +36,10 @@ x_site   0.251  0.207      1.286     0.857      1.929  0.225
  "McFadden_R2": 0.2231189232332792,
  "VIF": {
   "x_model": 1.1177311644421728,
-  "x_logK": 1.1784169468273964,
+  "x_logK": 1.178416946827396,
   "x_site": 1.0604725543442204
  },
- "max_Cooks_D": 0.10673834081681202,
+ "max_Cooks_D": 0.10673834081681224,
  "n_Cooks_gt_4_over_n": 14,
  "HosmerLemeshow_chi2": 9.332156068285345,
  "HosmerLemeshow_p": 0.3150550660929943,
@@ -62,7 +62,7 @@ x_site   0.251  0.207      1.286     0.857      1.929  0.225
  },
  "OR_model_patient_bootstrap_CI": [
   1.7652070234564103,
-  4.578038287826591
+  4.57803828782659
  ],
  "OR_model_fold_cluster_bootstrap_CI": [
   2.1435937555001514,
@@ -75,15 +75,15 @@ x_site   0.251  0.207      1.286     0.857      1.929  0.225
  ]
 }
 == R1.5 matching
-        set ratio        order  seed caliper_sd  replace    n  n_mutant  AUROC_model  AUROC_site  AUROC_count  SMD_log10K  median_K_mut  median_K_wt  MW_p_log10K  site_TVD  site_CramersV  delta_model_minus_bl_site                            delta_bl_site_CI  delta_model_minus_bl_count                             delta_bl_count_CI
-0       OOF   1:1  ascending_K    42       None    False   80        40        0.794       0.558        0.539      -0.192       32992.0      35838.0        0.343      0.45          0.564                      0.236   (0.08967968750000004, 0.3809843749999997)                       0.256    (0.14312500000000006, 0.35750000000000004)
-1       OOF   1:2  ascending_K    42       None    False  120        40        0.783       0.570        0.642      -0.518       32992.0      49059.5        0.006      0.45          0.535                      0.213  (0.08103125000000008, 0.34609374999999987)                       0.142          (0.020921874999999947, 0.2556328125)
-2       OOF   1:1       random    42       None    False   80        40        0.794       0.558        0.539      -0.192       32992.0      35838.0        0.343      0.45          0.564                      0.236          (0.09467968750000003, 0.388453125)                       0.256                (0.14748437499999997, 0.36375)
-3       OOF   1:2       random    42       None    False  120        40        0.783       0.570        0.642      -0.518       32992.0      49059.5        0.006      0.45          0.535                      0.213   (0.07374218749999988, 0.3628437499999998)                       0.142           (0.01966406249999997, 0.2500078125)
-4  Hold-out   1:1  ascending_K    42       None    False   20        10        0.790       0.635        0.510      -0.073       44291.0      45351.5        0.970      0.90          0.922                      0.155  (-0.20000000000000007, 0.4699999999999999)                       0.280                   (0.06000000000000005, 0.45)
-5  Hold-out   1:2  ascending_K    42       None    False   30        10        0.730       0.668        0.590      -0.352       44291.0      50869.0        0.441      0.75          0.837                      0.062               (-0.21500000000000008, 0.345)                       0.140  (-0.040000000000000036, 0.24012499999999942)
-6  Hold-out   1:1       random    42       None    False   20        10        0.790       0.635        0.510      -0.073       44291.0      45351.5        0.970      0.90          0.922                      0.155  (-0.18012500000000004, 0.4999999999999999)                       0.280     (0.09999999999999998, 0.4600000000000001)
-7  Hold-out   1:2       random    42       None    False   30        10        0.720       0.645        0.550      -0.091       44291.0      48980.0        0.676      0.75          0.844                      0.075   (-0.2300000000000001, 0.4225624999999997)                       0.170  (-0.025000000000000133, 0.32500000000000007)
+        set ratio        order  seed caliper_sd  replace    n  n_mutant  AUROC_model  AUROC_site  AUROC_count  SMD_log10K  median_K_mut  median_K_wt  MW_p_log10K  site_TVD  site_CramersV  delta_model_minus_bl_site      delta_bl_site_CI  delta_model_minus_bl_count     delta_bl_count_CI
+0       OOF   1:1  ascending_K    42       None    False   80        40        0.794       0.558        0.539      -0.192       32992.0      35838.0        0.343      0.45          0.564                      0.236   (0.08968, 0.380984)                       0.256    (0.143125, 0.3575)
+1       OOF   1:2  ascending_K    42       None    False  120        40        0.783       0.570        0.642      -0.518       32992.0      49059.5        0.006      0.45          0.535                      0.213  (0.081031, 0.346094)                       0.142  (0.020922, 0.255633)
+2       OOF   1:1       random    42       None    False   80        40        0.794       0.558        0.539      -0.192       32992.0      35838.0        0.343      0.45          0.564                      0.236   (0.09468, 0.388453)                       0.256   (0.147484, 0.36375)
+3       OOF   1:2       random    42       None    False  120        40        0.783       0.570        0.642      -0.518       32992.0      49059.5        0.006      0.45          0.535                      0.213  (0.073742, 0.362844)                       0.142  (0.019664, 0.250008)
+4  Hold-out   1:1  ascending_K    42       None    False   20        10        0.790       0.635        0.510      -0.073       44291.0      45351.5        0.970      0.90          0.922                      0.155          (-0.2, 0.47)                       0.280          (0.06, 0.45)
+5  Hold-out   1:2  ascending_K    42       None    False   30        10        0.730       0.672        0.590      -0.352       44291.0      50869.0        0.441      0.75          0.837                      0.057         (-0.22, 0.34)                       0.140     (-0.04, 0.240125)
+6  Hold-out   1:1       random    42       None    False   20        10        0.790       0.635        0.510      -0.073       44291.0      45351.5        0.970      0.90          0.922                      0.155      (-0.180125, 0.5)                       0.280           (0.1, 0.46)
+7  Hold-out   1:2       random    42       None    False   30        10        0.720       0.648        0.550      -0.091       44291.0      48980.0        0.676      0.75          0.844                      0.073    (-0.232562, 0.425)                       0.170       (-0.025, 0.325)
 == R1.6 per-seed hold-out AUROC
      seed  holdout_AUROC
 dense_s42          0.713
@@ -111,22 +111,34 @@ dense_s46          0.667
  "boot_valid_resamples": 2000,
  "boot_scheme": "stratified by class, percentile, 2000 resamples"
 }
-!! fixedk_pred.csv tidak ada: dekomposisi Monte Carlo vs seed dilewati
+== R1.5 fixed-K variance decomposition
+  split  n_seeds  n_runs_per_seed  mean_AUROC  SD_MonteCarlo  SD_seed
+    dev        3                5       0.709          0.020    0.000
+holdout        3                5       0.706          0.052    0.024
+== R1.5 OOF fixed-K shift by class/K tertile
+ label K_tertile  count  median   mean
+     0       low     28   0.360  0.528
+     0       mid     47   0.437  0.541
+     0      high     45   0.665  1.046
+     1       low     26  -0.085 -0.546
+     1       mid      6  -0.073 -0.004
+     1      high      8   0.377  0.501
+{"fullbag_source": "fullbag_oof_seeds (dense_s42,dense_s43,dense_s44)", "fullbag_OOF_AUROC_mean_pred": 0.7814583333333333, "fixedk_OOF_AUROC_mean_pred": 0.7441666666666666, "spearman_full_vs_fixedK": 0.9135474041954764, "spearman_shift_vs_log10K": 0.3384975975624048, "per_seed_full_vs_fixedk": {"42": {"fullbag_OOF_AUROC": 0.7941666666666667, "fixedk_OOF_mean_pred_AUROC": 0.7383333333333334}, "43": {"fullbag_OOF_AUROC": 0.7552083333333334, "fixedk_OOF_mean_pred_AUROC": 0.7325}, "44": {"fullbag_OOF_AUROC": 0.7460416666666666, "fixedk_OOF_mean_pred_AUROC": 0.7227083333333333}}}
 == R2.3 case-selection trimming
-        set  WT_K_cap_quantile_of_mutant_K      K_cap    n  n_mutant  AUROC_model                                         CI  AUROC_count  AUROC_site
-0       OOF                           1.00  165616.00  160        40        0.774          (0.6918750000000001, 0.852296875)        0.689       0.579
-1       OOF                           0.90  100142.10  152        40        0.766    (0.674771205357143, 0.8477678571428572)        0.674       0.577
-2       OOF                           0.75   61238.50   97        40        0.737   (0.6302631578947369, 0.8329166666666666)        0.564       0.569
-3  Hold-out                           1.00   90009.00   33        10        0.709  (0.48695652173913045, 0.8956521739130435)        0.578       0.709
-4  Hold-out                           0.90   77781.60   31        10        0.724   (0.5142857142857142, 0.9142857142857143)        0.548       0.693
-5  Hold-out                           0.75   55897.25   23        10        0.631   (0.3923076923076923, 0.8615384615384615)        0.377       0.662
+        set  WT_K_cap_quantile_of_mutant_K      K_cap    n  n_mutant  AUROC_model                    CI  AUROC_count  AUROC_site
+0       OOF                           1.00  165616.00  160        40        0.774  (0.691875, 0.852297)        0.689       0.579
+1       OOF                           0.90  100142.10  152        40        0.766  (0.674771, 0.847768)        0.674       0.577
+2       OOF                           0.75   61238.50   97        40        0.737  (0.630263, 0.832917)        0.564       0.569
+3  Hold-out                           1.00   90009.00   33        10        0.709  (0.486957, 0.895652)        0.578       0.711
+4  Hold-out                           0.90   77781.60   31        10        0.724  (0.514286, 0.914286)        0.548       0.698
+5  Hold-out                           0.75   55897.25   23        10        0.631  (0.392308, 0.861538)        0.377       0.665
 == R2.5 UNI vs DenseNet201 (paired, same 40 cases)
- seed  AUROC_UNI  AUROC_Dense  delta                                     boot_CI  DeLong_p  DeLong_p_Holm
-   42      0.783        0.713  0.070 (-0.18666666666666676, 0.32666666666666677)     0.618          0.738
-   43      0.803        0.690  0.113                (-0.13, 0.34691666666666543)     0.369          0.738
-   44      0.837        0.620  0.217  (0.036666666666666625, 0.4033333333333333)     0.027          0.133
-   45      0.810        0.680  0.130 (-0.06000000000000005, 0.33000000000000007)     0.219          0.657
-   46      0.833        0.667  0.167  (-0.02666666666666662, 0.3833333333333332)     0.137          0.549
+ seed  AUROC_UNI  AUROC_Dense  delta               boot_CI  DeLong_p  DeLong_p_Holm
+   42      0.783        0.713  0.070 (-0.186667, 0.326667)     0.618          0.738
+   43      0.803        0.690  0.113     (-0.13, 0.346917)     0.369          0.738
+   44      0.837        0.620  0.217  (0.036667, 0.403333)     0.027          0.133
+   45      0.810        0.680  0.130         (-0.06, 0.33)     0.219          0.657
+   46      0.833        0.667  0.167 (-0.026667, 0.383333)     0.137          0.549
 {
  "AUROC_of_averaged_pred_UNI": 0.8233333333333333,
  "AUROC_of_averaged_pred_Dense": 0.6766666666666666,
