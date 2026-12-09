@@ -1,0 +1,101 @@
+# Konfigurasi terpadu Pipeline & Revisi IJIES 20267960
+# Semua parameter preprocessing, ekstraksi fitur, ABMIL, optimasi, dan revisi dibaca dari file ini.
+
+seed: 42
+
+paths:
+  data_root: /content/drive/MyDrive/TCGA-LUAD-WSI
+  work_dir: /content/drive/MyDrive/EGFR_DenseNet201_ABMIL_py
+  zip_subdir: ""
+  tissue_summary: ""
+  patch_summary: ""
+  extract_batch: 128
+  workers: 3
+  io_threads: 12
+  scan_threads: 1
+  skip_verify: false
+  tag: v3
+
+tissue:
+  thumb_downsample: 32
+  mpp_level0: "0.2265-0.2527 (median 0.252; 40x native via openslide.mpp-x)"
+  saturation_otsu: true
+  gaussian_sigma: 0  # OpenCV GaussianBlur kernel (5,5), sigma=0 (default ~1.1)
+  morph_close_radius: 5  # CLOSE_KERNEL=11 ellipse
+  morph_open_radius: 2  # OPEN_KERNEL=5 ellipse
+  min_object_size: 500
+  hole_area: 5000
+  min_tissue_fraction: 0.5  # PRE_MASK_MIN=0.50; patch-level MIN_TISSUE=0.70
+
+patch:
+  size: 224
+  stride: 224
+  level: 0
+  format: png
+  filter:
+    pre_mask_min: 0.50
+    min_tissue_otsu: 0.70
+    blur_laplacian_min: 100.0
+
+macenko:
+  library: custom_numpy
+  version: macenko2009_log10_svd_majority_v1
+  Io: 255.0
+  alpha: 1
+  beta: 0.15
+  stain_max_pct: 99
+  ref_slides_count: 10
+  ref_patches_per_slide: 10
+  reference_slides: ["?"]  # 10 slide dev di Drive Patches_Macenko_paper/reference/ — isi saat verifikasi Drive
+  reference_seed: 42
+  per_fold: false
+
+encoder:
+  name: densenet201
+  weights: IMAGENET1K_V1
+  backbone_tag: densenet201_imagenet1k_v1
+  input_scale: "uint8 -> (x - mean*255)/(std*255), ImageNet mean=[0.485,0.456,0.406], std=[0.229,0.224,0.225], no resize"
+  fp16: true
+  in_dim: 1920
+  uni_tag: uni-vitl16
+  uni_in_dim: 1024
+
+abmil:
+  hidden: 256
+  attn: 128
+  dropout: 0.25
+  loss: cw_bce
+  legacy_loss_name: wbce
+  pooling: attention
+  expected_params: 525058
+
+optim:
+  name: adam
+  lr: 1.0e-4
+  betas: [0.9, 0.999]  # default
+  eps: 1.0e-8  # default
+  weight_decay: 1.0e-5
+  shuffle_bags_each_epoch: true
+  max_epochs: 50
+  patience: 10
+  final_epochs: 21
+
+tuning:
+  hidden_grid: [128, 256]
+  attn_grid: [64, 128]
+  dropout_grid: [0.10, 0.25, 0.50]
+  lr_grid: [1.0e-4, 5.0e-5]
+  focal_gammas: [1.0, 2.0, 5.0]
+  focal_alpha: none
+
+revision:
+  perm_B: 20000
+  boot_n: 2000
+  fixed_k: 2000
+  fixed_k_seeds: [42, 43, 44]
+  fixed_k_runs: 5
+  five_seeds: [42, 43, 44, 45, 46]
+  nested_use_existing_folds: true
+  nested_lock_pooling: false
+  region_removal_fractions: [0.001, 0.01, 0.05]
+  region_removal_n_random: 10
