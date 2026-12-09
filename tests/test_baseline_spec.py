@@ -15,6 +15,7 @@ from revision.egfr_revision_stats import (
     MatchSpec,
     fit_baseline,
     greedy_match,
+    r15_explain_oof_drop,
     r15_fixedk_variance,
     r15_matching,
 )
@@ -96,6 +97,31 @@ class TestBaselineAndMatching(unittest.TestCase):
         self.assertEqual(set(var_df["split"]), {"dev", "holdout"})
         self.assertTrue((var_df["SD_MonteCarlo"] >= 0).all())
         self.assertTrue((var_df["SD_seed"] >= 0).all())
+
+    def test_r15_explain_oof_drop_uses_fullbag_oof_seeds(self):
+        pat = self._make_patients()
+        dev = pat[pat.split == "dev"].copy()
+        dev["dense_s42"] = 0.5  # sentinel different from fullbag_oof_seeds
+        fk = pd.DataFrame(
+            {
+                "patient_id": list(dev["patient_id"]) * 2,
+                "split": ["dev"] * (2 * len(dev)),
+                "seed": [42] * len(dev) + [43] * len(dev),
+                "run": [0] * (2 * len(dev)),
+                "score": np.concatenate([np.where(dev.label == 1, 0.72, 0.28), np.where(dev.label == 1, 0.70, 0.30)]),
+            }
+        )
+        fb = pd.DataFrame(
+            {
+                "patient_id": dev["patient_id"],
+                "dense_s42": np.where(dev.label == 1, 0.80, 0.20),
+                "dense_s43": np.where(dev.label == 1, 0.78, 0.22),
+            }
+        )
+        _, meta = r15_explain_oof_drop(dev, fk, fullbag_df=fb)
+        self.assertIn("fullbag_oof_seeds", meta["fullbag_source"])
+        self.assertAlmostEqual(meta["fullbag_OOF_AUROC_mean_pred"], 1.0)
+        self.assertIn("42", meta["per_seed_full_vs_fixedk"])
 
 
 if __name__ == "__main__":

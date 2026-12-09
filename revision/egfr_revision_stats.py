@@ -528,17 +528,50 @@ def r15_fixedk_variance(fk, pat):
     return pd.DataFrame(out), a
 
 
-def r15_explain_oof_drop(dev, fk):
-    """Why OOF AUROC drops (0.774 full bag -> 0.712 averaged fixed-K) while hold-out does not:
-    compare per-patient score shift by class and by K tertile."""
-    f = fk[fk.split == "dev"].groupby("patient_id").score.mean().rename("fixedk")
+def r15_explain_oof_drop(dev, fk, fullbag_df=None):
+    """Compare full-bag vs fixed-K OOF AUROC from the SAME fold models (Pak Wahyudi 10 Des 2026)
+    and inspect per-patient score shift by class and by K tertile."""
+    fk_dev = fk[fk.split == "dev"]
+    seeds = sorted(fk_dev.seed.unique()) if "seed" in fk_dev.columns else [42]
+    f = fk_dev.groupby("patient_id").score.mean().rename("fixedk")
     d = dev.set_index("patient_id").join(f, how="inner")
-    d["shift_logit"] = logit_clip(d.fixedk) - logit_clip(d.dense_s42)
+
+    full_cols = []
+    source_tag = "dev.dense_s42"
+    if fullbag_df is not None:
+        fb = fullbag_df.set_index("patient_id")
+        cand = [f"dense_s{s}" for s in seeds if f"dense_s{s}" in fb.columns]
+        if cand:
+            full_cols = cand
+            for c in cand:
+                d[f"__fb_{c}"] = fb[c]
+            d["fullbag_ref"] = d[[f"__fb_{c}" for c in cand]].mean(axis=1)
+            source_tag = "fullbag_oof_seeds (" + ",".join(cand) + ")"
+    if "fullbag_ref" not in d.columns:
+        d["fullbag_ref"] = d["dense_s42"]
+
+    d["shift_logit"] = logit_clip(d.fixedk) - logit_clip(d.fullbag_ref)
     d["K_tertile"] = pd.qcut(d.K, 3, labels=["low", "mid", "high"])
     s = d.groupby(["label", "K_tertile"], observed=True).shift_logit.agg(["count", "median", "mean"]).reset_index()
-    rho = stats.spearmanr(d.dense_s42, d.fixedk).correlation
+    rho = stats.spearmanr(d.fullbag_ref, d.fixedk).correlation
     rho_k = stats.spearmanr(d.shift_logit, np.log10(d.K)).correlation
-    return s, {"spearman_full_vs_fixedK": rho, "spearman_shift_vs_log10K": rho_k}
+    meta = {
+        "fullbag_source": source_tag,
+        "fullbag_OOF_AUROC_mean_pred": auc(d.label, d.fullbag_ref),
+        "fixedk_OOF_AUROC_mean_pred": auc(d.label, d.fixedk),
+        "spearman_full_vs_fixedK": rho,
+        "spearman_shift_vs_log10K": rho_k,
+    }
+    if full_cols:
+        per_seed_cmp = {}
+        for sd, col in zip(seeds, full_cols):
+            fk_sd = fk_dev[fk_dev.seed == sd].groupby("patient_id").score.mean()
+            per_seed_cmp[str(sd)] = {
+                "fullbag_OOF_AUROC": auc(d.label, d[f"__fb_{col}"]),
+                "fixedk_OOF_mean_pred_AUROC": auc(d.label, fk_sd.reindex(d.index)),
+            }
+        meta["per_seed_full_vs_fixedk"] = per_seed_cmp
+    return s, meta
 
 
 # ---------------------------------------------------------------------------
@@ -688,7 +721,8 @@ def main():
         var.to_csv(O("R1_5_fixedk_variance.csv"), index=False)
         per.to_csv(O("R1_5_fixedk_per_run.csv"), index=False)
         log("== R1.5 fixed-K variance decomposition\n" + var.round(3).to_string(index=False))
-        s, rho = r15_explain_oof_drop(dev, fk)
+        fullbag_df = pd.read_csv(P("fullbag_oof_seeds.csv")) if os.path.exists(P("fullbag_oof_seeds.csv")) else None
+        s, rho = r15_explain_oof_drop(dev, fk, fullbag_df=fullbag_df)
         s.to_csv(O("R1_5_fixedk_shift.csv"), index=False)
         log("== R1.5 OOF fixed-K shift by class/K tertile\n" + s.round(3).to_string(index=False))
         log(json.dumps(rho, default=float))

@@ -89,6 +89,21 @@ class TestNestedCVAndRegionRemoval(unittest.TestCase):
                 oof2 = pd.read_csv(Path(tmp) / "nested_oof_pred.csv")
                 self.assertAlmostEqual(summ1["nested_pooled_auc"], summ2["nested_pooled_auc"], places=10)
                 pd.testing.assert_frame_equal(oof1, oof2)
+                self.assertIn("gpu_name", summ2)
+                self.assertTrue((Path(tmp) / "nested_history.csv").exists())
+
+                # Verify cross-GPU auto-resume guard refuses mixing different real GPUs
+                f0_path = Path(tmp) / "fold_0.json"
+                f0 = json.loads(f0_path.read_text(encoding="utf-8"))
+                f0["env"] = {"gpu_name": "NVIDIA A100-SXM4-80GB"}
+                f0_path.write_text(json.dumps(f0), encoding="utf-8")
+                orig_env = ert._runtime_env_meta
+                ert._runtime_env_meta = lambda: {"gpu_name": "NVIDIA RTX PRO 6000", "torch_version": "2.8", "cuda_version": "12.8", "cudnn_version": 91002}
+                try:
+                    with self.assertRaises(RuntimeError):
+                        ert.nested_cv(dev, reduced=True, out_dir=tmp, use_existing_folds=True)
+                finally:
+                    ert._runtime_env_meta = orig_env
         finally:
             ert.LOSSES, ert.GRID, ert.POOLS = orig_losses, orig_grid, orig_pools
 

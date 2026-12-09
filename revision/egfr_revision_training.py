@@ -116,11 +116,33 @@ def select_configuration(ids, labels, seed, reduced=False, log=None, lock_poolin
 # ===========================================================================
 # R1.1 Nested CV
 # ===========================================================================
+def _runtime_env_meta() -> dict:
+    try:
+        import torch
+
+        has_cuda = torch.cuda.is_available()
+        return {
+            "gpu_name": torch.cuda.get_device_name(0) if has_cuda else "cpu",
+            "torch_version": torch.__version__,
+            "cuda_version": getattr(torch.version, "cuda", None),
+            "cudnn_version": torch.backends.cudnn.version() if has_cuda else None,
+        }
+    except ImportError:
+        return {"gpu_name": "cpu", "torch_version": None, "cuda_version": None, "cudnn_version": None}
+
+
 def _atomic_json(obj, path):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(obj, f, indent=1, default=float)
     os.replace(tmp, path)
+
+
+def _stamp_df_env(df: pd.DataFrame, env: dict) -> pd.DataFrame:
+    out = df.copy()
+    for k in ("gpu_name", "torch_version", "cuda_version", "cudnn_version"):
+        out[k] = env.get(k)
+    return out
 
 
 def nested_cv(dev: pd.DataFrame, outer_seed=42, inner_seed=42, reduced=False, out_dir="nested",
@@ -129,8 +151,10 @@ def nested_cv(dev: pd.DataFrame, outer_seed=42, inner_seed=42, reduced=False, ou
     Untuk tiap outer fold: seluruh seleksi dijalankan di 4/5 data, konfigurasi terpilih
     dilatih ulang dengan epoch = median best epoch inner, lalu diprediksi SEKALI pada
     outer fold. Estimasi outer = estimasi yang bebas seleksi.
-    Mendukung resume per fold via fold_<k>.json (D11) dan fold utama via kolom `fold` (D10)."""
+    Mendukung resume per fold via fold_<k>.json (D11) dan fold utama via kolom `fold` (D10).
+    Auto-resume ditolak bila tipe GPU berbeda dari fold sebelumnya (aturan satu blok = satu GPU)."""
     os.makedirs(out_dir, exist_ok=True)
+    env = _runtime_env_meta()
     ids = dev.patient_id.values
     y = dev.label.values
     if use_existing_folds and "fold" in dev.columns and dev["fold"].notna().all():
@@ -149,10 +173,16 @@ def nested_cv(dev: pd.DataFrame, outer_seed=42, inner_seed=42, reduced=False, ou
         if os.path.exists(ckpt_path):
             with open(ckpt_path, encoding="utf-8") as f:
                 saved = json.load(f)
+            prev_gpu = (saved.get("env") or {}).get("gpu_name")
+            if prev_gpu and env["gpu_name"] and prev_gpu != env["gpu_name"] and "cpu" not in (prev_gpu, env["gpu_name"]):
+                raise RuntimeError(
+                    f"STOP: auto-resume P3 ditolak karena fold_{k}.json dibuat di GPU '{prev_gpu}' "
+                    f"sedangkan sesi ini memakai '{env['gpu_name']}'. Hapus '{out_dir}' dan ulang blok P3 dari awal."
+                )
             preds.update({str(pid): float(val) for pid, val in saved["preds"].items()})
             rows.append(saved["row"])
             history.extend(saved["history"])
-            pd.DataFrame(rows).to_csv(f"{out_dir}/nested_outer.csv", index=False)
+            _stamp_df_env(pd.DataFrame(rows), env).to_csv(f"{out_dir}/nested_outer.csv", index=False)
             continue
 
         h = []
@@ -166,13 +196,13 @@ def nested_cv(dev: pd.DataFrame, outer_seed=42, inner_seed=42, reduced=False, ou
         preds.update(p_clean)
         outer_auc = roc_auc_score(y[te], [p_clean[str(i)] for i in ids[te]])
         row = dict(outer_fold=k, selected=json.dumps(cfg), inner_best_auc=float(inner_auc),
-                   final_epochs=int(ep), outer_auc=float(outer_auc))
+                   final_epochs=int(ep), outer_auc=float(outer_auc), **env)
         hist_rows = [dict(outer_fold=k, step=x["step"], auc=float(x["auc"]),
-                          epochs=x["epochs"], cfg_json=json.dumps(x["cfg"])) for x in h]
-        _atomic_json({"outer_fold": k, "row": row, "preds": p_clean, "history": hist_rows}, ckpt_path)
+                          epochs=x["epochs"], cfg_json=json.dumps(x["cfg"]), **env) for x in h]
+        _atomic_json({"outer_fold": k, "env": env, "row": row, "preds": p_clean, "history": hist_rows}, ckpt_path)
         rows.append(row)
         history.extend(hist_rows)
-        pd.DataFrame(rows).to_csv(f"{out_dir}/nested_outer.csv", index=False)
+        _stamp_df_env(pd.DataFrame(rows), env).to_csv(f"{out_dir}/nested_outer.csv", index=False)
 
     pooled = roc_auc_score(y, [preds[str(i)] for i in ids])
     res = pd.DataFrame(rows)
@@ -180,9 +210,9 @@ def nested_cv(dev: pd.DataFrame, outer_seed=42, inner_seed=42, reduced=False, ou
                    nested_pooled_auc=pooled, inner_best_mean=res.inner_best_auc.mean(),
                    optimism_inner_minus_outer=res.inner_best_auc.mean() - res.outer_auc.mean(),
                    n_distinct_selected_configs=res.selected.nunique(), reduced_grid=reduced,
-                   use_existing_folds=use_existing_folds, lock_pooling=lock_pooling)
-    pd.DataFrame(history).to_csv(f"{out_dir}/nested_history.csv", index=False)
-    pd.DataFrame({"patient_id": ids, "label": y, "nested_oof": [preds[str(i)] for i in ids]}).to_csv(
+                   use_existing_folds=use_existing_folds, lock_pooling=lock_pooling, **env)
+    _stamp_df_env(pd.DataFrame(history), env).to_csv(f"{out_dir}/nested_history.csv", index=False)
+    _stamp_df_env(pd.DataFrame({"patient_id": ids, "label": y, "nested_oof": [preds[str(i)] for i in ids]}), env).to_csv(
         f"{out_dir}/nested_oof_pred.csv", index=False)
     _atomic_json(summary, f"{out_dir}/nested_summary.json")
     return summary
@@ -240,8 +270,9 @@ def region_removal(model, hold: pd.DataFrame, K_of: dict, fractions=(0.001, 0.01
                          auc_random_removed=roc_auc_score(g.label, g.p_random_removed_mean),
                          n_label_flips_top=int(((g.p_base >= .5) != (g.p_top_removed >= .5)).sum()),
                          n_label_flips_random=int(((g.p_base >= .5) != (g.p_random_removed_mean >= .5)).sum())))
-    df.to_csv(f"{out_dir}/per_slide.csv", index=False)
-    pd.DataFrame(summ).to_csv(f"{out_dir}/summary.csv", index=False)
+    env = _runtime_env_meta()
+    _stamp_df_env(df, env).to_csv(f"{out_dir}/per_slide.csv", index=False)
+    _stamp_df_env(pd.DataFrame(summ), env).to_csv(f"{out_dir}/summary.csv", index=False)
     return pd.DataFrame(summ)
 
 

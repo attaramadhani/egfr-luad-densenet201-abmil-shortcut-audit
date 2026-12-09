@@ -102,6 +102,40 @@ def _load_final(X, cfg_model, ckpt):
     return m.eval()
 
 
+def _env_meta() -> dict:
+    import torch
+
+    has_cuda = torch.cuda.is_available()
+    return {
+        "gpu_name": torch.cuda.get_device_name(0) if has_cuda else "cpu",
+        "torch_version": torch.__version__,
+        "cuda_version": getattr(torch.version, "cuda", None),
+        "cudnn_version": torch.backends.cudnn.version() if has_cuda else None,
+    }
+
+
+def _verify_det_store_gpu(det_store: Path, env: dict):
+    """Ensure all fold checkpoints in a deterministic block come from the SAME GPU type."""
+    det_store.mkdir(parents=True, exist_ok=True)
+    meta_file = det_store / "gpu_env.json"
+    if meta_file.exists():
+        prev = json.load(open(meta_file, encoding="utf-8"))
+        if prev.get("gpu_name") != env.get("gpu_name"):
+            raise SystemExit(
+                f"STOP: model_store deterministik '{det_store}' dibuat di GPU '{prev.get('gpu_name')}', "
+                f"tidak boleh dicampur dengan '{env.get('gpu_name')}'. Hapus '{det_store}' dan ulang blok dari awal."
+            )
+    else:
+        json.dump(env, open(meta_file, "w", encoding="utf-8"), indent=2)
+
+
+def _stamp_csv(csv_path: Path, env: dict):
+    df = pd.read_csv(csv_path)
+    for k in ("gpu_name", "torch_version", "cuda_version", "cudnn_version"):
+        df[k] = env.get(k)
+    df.to_csv(csv_path, index=False)
+
+
 # --------------------------------------------------------------------------- stages
 def stage_env(cfg):
     import psutil
@@ -235,17 +269,62 @@ def stage_export_dense(cfg):
 
 
 def stage_export_uni(cfg):
-    """Langkah 6 (P10): UNI dimuat di proses terpisah dalam mode deterministik RunPod."""
-    from src.train import ExpUNI, _merge_col, export_final_models, train_fold_models
+    """Langkah 6 (P10): UNI 5-fold OOF (seed & fold sama dengan P5) + 5-seed hold-out deterministik."""
+    import torch
+    from src.evaluate import auc_safe, delong_paired
+    from src.train import ExpUNI, _merge_col, train_fold_models
 
     _require("det_check")
+    _require("p5")
     best_cfg = _anchor_best_cfg(cfg)
     Xu = ExpUNI(_context(cfg))
+    env = _env_meta()
     det_store = Path(cfg["paths"]["model_store"]) / "deterministic"
-    # Simpan checkpoint & prediksi UNI RunPod deterministik terpisah agar hasil/colab_original tetap utuh
+    _verify_det_store_gpu(det_store, env)
+
+    uni_oof_path = ROOT / "results/uni_oof_pred.csv"
+    if uni_oof_path.exists():
+        uni_oof_path.unlink()
+    seeds = list(cfg["revision"]["fixed_k_seeds"])
+    for s in seeds:
+        _, oof = train_fold_models(Xu, best_cfg, s, save_dir=det_store)
+        _merge_col(uni_oof_path, list(oof), f"uni_s{s}", list(oof.values()))
+    _stamp_csv(uni_oof_path, env)
+
+    # Pastikan dense_runpod_oof_pred.csv tersedia & hitung perbandingan berpasangan 160 pasien OOF
+    dense_oof_path = ROOT / "results/dense_runpod_oof_pred.csv"
+    if dense_oof_path.exists():
+        pat_src = COLAB_RESULTS_DIR / "patients.csv" if (COLAB_RESULTS_DIR / "patients.csv").exists() else ROOT / "manifests/patients.csv"
+        dev = pd.read_csv(pat_src).query("split == 'dev'").copy()
+        uo = pd.read_csv(uni_oof_path)
+        do = pd.read_csv(dense_oof_path)
+        m = dev.merge(uo[["patient_id"] + [f"uni_s{s}" for s in seeds]], on="patient_id").merge(
+            do[["patient_id"] + [f"dense_s{s}" for s in seeds]], on="patient_id"
+        )
+        per_seed = {}
+        for s in seeds:
+            au, ad = float(auc_safe(m.label, m[f"uni_s{s}"])), float(auc_safe(m.label, m[f"dense_s{s}"]))
+            d, se, p = delong_paired(m.label.values, m[f"uni_s{s}"].values, m[f"dense_s{s}"].values)
+            per_seed[str(s)] = dict(uni_oof_auc=au, dense_runpod_oof_auc=ad, delta=float(d), delong_se=float(se), delong_p=float(p))
+        u_mean = m[[f"uni_s{s}" for s in seeds]].mean(axis=1).values
+        d_mean = m[[f"dense_s{s}" for s in seeds]].mean(axis=1).values
+        dm, sem, pm = delong_paired(m.label.values, u_mean, d_mean)
+        p10_sum = dict(
+            seeds=seeds,
+            n_dev=len(m),
+            per_seed=per_seed,
+            averaged_pred_uni_oof_auc=float(auc_safe(m.label, u_mean)),
+            averaged_pred_dense_runpod_oof_auc=float(auc_safe(m.label, d_mean)),
+            averaged_pred_delta=float(dm),
+            averaged_pred_delong_p=float(pm),
+            **env,
+        )
+        json.dump(p10_sum, open(OUT / "p10_uni_vs_dense_runpod_oof.json", "w", encoding="utf-8"), indent=2)
+        log("P10 OOF summary:", json.dumps(p10_sum, indent=2))
+
+    # Juga simpan 5-seed UNI hold-out RunPod deterministik terpisah agar results/colab_original tetap utuh
     uni_dir = ROOT / "results/runpod_uni_det"
     uni_dir.mkdir(parents=True, exist_ok=True)
-    import torch
     ckpt_dir = ROOT / "checkpoints/runpod_det"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     test_ids = list(Xu.splits["test"])
@@ -256,47 +335,74 @@ def stage_export_uni(cfg):
         _, p = Xu.predict(m, test_ids)
         _merge_col(uni_dir / "holdout_pred.csv", test_ids, f"uni_s{s}", p)
         log(f"Model final UNI deterministik seed {s} tersimpan.")
-
-    _, oof = train_fold_models(Xu, best_cfg, 42, save_dir=det_store)
-    _merge_col(ROOT / "results/uni_oof_pred.csv", list(oof), "uni_s42", list(oof.values()))
-    _status("export_uni", True, model_store=str(det_store))
+    _stamp_csv(uni_dir / "holdout_pred.csv", env)
+    _status("export_uni", True, model_store=str(det_store), seeds=seeds, **env)
 
 
 def stage_p5(cfg):
-    """Langkah 3 (P5): fold & final model seed 42-44 deterministik di RunPod (checkpoint fold Colab tidak tersedia)."""
+    """Langkah 3 (P5): fold seed 42-44 deterministik di RunPod -> fullbag_oof_seeds.csv, dense_runpod_oof_pred.csv, & fixedk_pred.csv.
+    Hold-out fixed-K seed 42 tetap memakai checkpoints/colab_original/final_model_7e86caa80d12.pt (arahan Pak Wahyudi 10 Des 2026)."""
+    import shutil
     import torch
     from revision.egfr_revision_training import fixed_k_inference
     from src.train import Exp, _merge_col, train_fold_models
 
     _require("det_check")
+    if not COLAB_MODEL.exists():
+        raise SystemExit(f"ERROR: checkpoint Colab asli seed 42 tidak ditemukan: {COLAB_MODEL}")
     X = Exp(_context(cfg))
+    env = _env_meta()
     best_cfg = _anchor_best_cfg(cfg)
     pat_src = COLAB_RESULTS_DIR / "patients.csv" if (COLAB_RESULTS_DIR / "patients.csv").exists() else ROOT / "manifests/patients.csv"
     pat = pd.read_csv(pat_src)
 
     det_store = Path(cfg["paths"]["model_store"]) / "deterministic"
+    _verify_det_store_gpu(det_store, env)
     ckpt_dir = ROOT / "checkpoints/runpod_det"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     ep = int(cfg["optim"]["final_epochs"])
 
+    fullbag_path = ROOT / "results/fullbag_oof_seeds.csv"
+    if fullbag_path.exists():
+        fullbag_path.unlink()
+
     fold_models, final_models = {}, {}
     for s in cfg["revision"]["fixed_k_seeds"]:
         fold_models[s], oof = train_fold_models(X, best_cfg, s, save_dir=det_store)
-        _merge_col(ROOT / "results/fullbag_oof_seeds.csv", list(oof), f"dense_s{s}", list(oof.values()))
-        ckpt_path = ckpt_dir / f"abmil_dense_s{s}.pt"
-        if ckpt_path.exists():
-            final_models[s] = _load_final(X, best_cfg, ckpt_path)
+        _merge_col(fullbag_path, list(oof), f"dense_s{s}", list(oof.values()))
+        if int(s) == 42:
+            final_models[s] = _load_final(X, best_cfg, COLAB_MODEL)
+            log(f"Hold-out fixed-K seed 42 memakai checkpoint Colab asli: {COLAB_MODEL}")
         else:
-            m, _, _ = X.train_model(best_cfg, X.splits["dev"], None, fixed_epochs=ep, seed=s)
-            torch.save(m.state_dict(), ckpt_path)
-            final_models[s] = m.eval()
-            log(f"Model final DenseNet deterministik seed {s} tersimpan ke {ckpt_path}.")
+            ckpt_path = ckpt_dir / f"abmil_dense_s{s}.pt"
+            if ckpt_path.exists():
+                final_models[s] = _load_final(X, best_cfg, ckpt_path)
+            else:
+                m, _, _ = X.train_model(best_cfg, X.splits["dev"], None, fixed_epochs=ep, seed=s)
+                torch.save(m.state_dict(), ckpt_path)
+                final_models[s] = m.eval()
+                log(f"Model final DenseNet deterministik seed {s} tersimpan ke {ckpt_path}.")
 
+    _stamp_csv(fullbag_path, env)
+    dense_oof_path = ROOT / "results/dense_runpod_oof_pred.csv"
+    shutil.copy2(fullbag_path, dense_oof_path)
+
+    fk_path = ROOT / "results/fixedk_pred.csv"
     fixed_k_inference(X, pat, fold_models, final_models, seeds=tuple(cfg["revision"]["fixed_k_seeds"]),
-                      n_runs=cfg["revision"]["fixed_k_runs"], K=cfg["revision"]["fixed_k"], out_csv="results/fixedk_pred.csv")
-    n = len(pd.read_csv("results/fixedk_pred.csv"))
+                      n_runs=cfg["revision"]["fixed_k_runs"], K=cfg["revision"]["fixed_k"], out_csv=str(fk_path))
+    _stamp_csv(fk_path, env)
+
+    p5_meta = dict(
+        oof_fold_models="runpod_deterministic_s42_s44",
+        holdout_seed42_model=str(COLAB_MODEL),
+        holdout_seed43_44_models="runpod_deterministic_s43_s44",
+        model_store=str(det_store),
+        **env,
+    )
+    json.dump(p5_meta, open(ROOT / "results/p5_metadata.json", "w", encoding="utf-8"), indent=2)
+    n = len(pd.read_csv(fk_path))
     _status("p5", n == 200 * len(cfg["revision"]["fixed_k_seeds"]) * cfg["revision"]["fixed_k_runs"],
-            rows=n, model_source="runpod_deterministic_s42_s44", model_store=str(det_store))
+            rows=n, **p5_meta)
 
 
 def stage_stats(cfg):
@@ -351,6 +457,8 @@ def _nested(cfg, smoke: bool):
     from src.train import Exp
 
     _require("det_check")
+    if not smoke:
+        _require("p5")
     X = Exp(_context(cfg))
     bind_hooks(X)
     pat_src = COLAB_RESULTS_DIR / "patients.csv" if (COLAB_RESULTS_DIR / "patients.csv").exists() else ROOT / "manifests/patients.csv"
