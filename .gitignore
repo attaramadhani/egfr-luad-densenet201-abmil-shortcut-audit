@@ -7,6 +7,7 @@
 *.zip
 *.tar.gz
 *.npz
+!manifests/reference_params.npz
 features*/
 selection*/
 Patches*/

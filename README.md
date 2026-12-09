@@ -46,12 +46,17 @@ revision/
 notebooks/
   01_pipeline_utama.ipynb    # RunPod runner: env, gerbang Fase 1, ekspor P1/P2/P7, UNI (P10)
   02_revisi_ijies.ipynb      # RunPod runner: P5, statistik, Fig. 3, P11, P3
-manifests/                   # cases.csv, labels.csv, exclusions.csv, patients.csv, labels_metadata.json
+manifests/                   # cases.csv, labels.csv, exclusions.csv, patients.csv, labels_metadata.json, reference_params.npz
 results/                     # Exported prediction CSVs, 30-config CV table, baselines, matching sets
 checkpoints/                 # Lightweight ABMIL state_dicts (~2 MB each; no WSI/patch/UNI weights)
 hasil_revisi/                # Revision CSV/JSON/PNG outputs
 tests/                       # Unit tests (ABMIL equivalence, P7 perm/boot, P4/P5, P8 plots, P3/P11)
 ```
+
+### Notes on Manifests & Macenko Reference (P2, P5, P9)
+* **`manifests/labels.csv`** (566 sequenced TCGA-LUAD patients from cBioPortal) includes `in_cohort` and `split` (`dev` / `holdout`). For the 50 cohort Mutants, variant classes are **32** `a_sensitising` (dev 26, hold-out 6), **6** `b_other_tki` (dev 6, hold-out 0), and **12** `c_other` (dev 8, hold-out 4).
+* **`manifests/reference_params.npz`** stores the exact Macenko reference matrices (`HE` 3×2 and `maxC` 2) used in preprocessing (**Opsi A**). The original `.npz` file did not record the 10 reference slide barcodes (`reference_slides` is noted as not stored; optional verification script: [`scripts/check_macenko_reference.py`](scripts/check_macenko_reference.py)).
+* **`config.yaml`** documents the exact preprocessing filters (`PRE_MASK_MIN=0.50`, `MIN_TISSUE=0.70`, `BLUR_THRESHOLD=100.0`) and Sel 35 matching rules (`order_primary=ascending_K`, `order_sensitivity=random`, `seed=42`, `caliper_sd=null`, `replace=false`).
 
 ## How to Run
 

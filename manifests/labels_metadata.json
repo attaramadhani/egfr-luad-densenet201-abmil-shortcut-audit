@@ -8,5 +8,21 @@
  "n_wildtype": 496,
  "n_cohort_cases": 200,
  "n_cohort_mutant": 50,
- "n_excluded_mutant": 20
+ "n_excluded_mutant": 20,
+ "cohort_mutant_by_kelas": {
+  "a_sensitising": 32,
+  "c_other": 12,
+  "b_other_tki": 6
+ },
+ "cohort_mutant_by_split_kelas": {
+  "dev": {
+   "a_sensitising": 26,
+   "c_other": 8,
+   "b_other_tki": 6
+  },
+  "holdout": {
+   "a_sensitising": 6,
+   "c_other": 4
+  }
+ }
 }

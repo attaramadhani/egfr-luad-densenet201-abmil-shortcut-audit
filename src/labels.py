@@ -219,15 +219,36 @@ def _svs_app_mag_from_gdc(session: requests.Session, file_id: str) -> tuple[int 
         return None, f"error:{type(exc).__name__}"
 
 
+def annotate_labels_with_cohort(labels_df: pd.DataFrame, cohort_df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Add in_cohort (bool) and split ('dev'/'holdout'/'') columns to labels.csv and compute 50-Mutant class breakdown."""
+    c = cohort_df.copy()
+    c["patient_id"] = c["patient_id"].astype(str).str.upper()
+    sp_col = c["split"].astype(str).str.lower().replace({"train": "dev", "test": "holdout"})
+    split_map = dict(zip(c["patient_id"], sp_col))
+    out = labels_df.copy()
+    out["in_cohort"] = out["barcode"].astype(str).str.upper().isin(split_map)
+    out["split"] = [split_map.get(str(bc).upper(), "") for bc in out["barcode"]]
+
+    mut50 = out[(out["label"] == 1) & (out["in_cohort"])]
+    by_kelas = {k: int(v) for k, v in mut50["kelas_tertinggi"].value_counts().items()}
+    by_split = {}
+    for sp in ("dev", "holdout"):
+        sub = mut50[mut50["split"] == sp]
+        by_split[sp] = {k: int(v) for k, v in sub["kelas_tertinggi"].value_counts().items()}
+    summary = {"cohort_mutant_by_kelas": by_kelas, "cohort_mutant_by_split_kelas": by_split}
+    return out, summary
+
+
 def build_manifests(cohort_csv: str | Path, out_dir: str | Path = "manifests", check_gdc_mag: bool = True) -> dict:
     """Generate labels.csv, exclusions.csv, and cases.csv from cBioPortal + GDC APIs."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
 
     labels_df, meta = fetch_cbioportal_labels()
+    cohort = pd.read_csv(cohort_csv)
+    labels_df, cohort_stats = annotate_labels_with_cohort(labels_df, cohort)
     labels_df.to_csv(out / "labels.csv", index=False)
 
-    cohort = pd.read_csv(cohort_csv)
     cohort_ids = set(cohort["patient_id"].astype(str).str.upper())
     mut_all = set(labels_df.loc[labels_df["label"] == 1, "barcode"])
     cohort_mut = cohort_ids & mut_all
@@ -317,6 +338,7 @@ def build_manifests(cohort_csv: str | Path, out_dir: str | Path = "manifests", c
     meta["n_cohort_cases"] = int(len(cohort))
     meta["n_cohort_mutant"] = int(len(cohort_mut))
     meta["n_excluded_mutant"] = int(len(excl_df))
+    meta.update(cohort_stats)
     with open(out / "labels_metadata.json", "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=1)
     return meta
@@ -355,7 +377,22 @@ def main():
     ap.add_argument("--cohort_csv", required=True, help="Path to patients.csv or cohort_200_wsi.csv")
     ap.add_argument("--out_dir", default="manifests")
     ap.add_argument("--skip_gdc_mag", action="store_true")
+    ap.add_argument("--annotate_existing", action="store_true",
+                    help="Enrich existing labels.csv & labels_metadata.json with in_cohort/split without hitting APIs")
     args = ap.parse_args()
+    out = Path(args.out_dir)
+    if args.annotate_existing:
+        lbl = pd.read_csv(out / "labels.csv")
+        coh = pd.read_csv(args.cohort_csv)
+        lbl_out, stats = annotate_labels_with_cohort(lbl, coh)
+        lbl_out.to_csv(out / "labels.csv", index=False)
+        meta_path = out / "labels_metadata.json"
+        meta = json.load(open(meta_path, encoding="utf-8")) if meta_path.exists() else {}
+        meta.update(stats)
+        with open(meta_path, "w", encoding="utf-8") as f:
+            json.dump(meta, f, indent=1)
+        print(json.dumps(meta, indent=1))
+        return
     meta = build_manifests(args.cohort_csv, out_dir=args.out_dir, check_gdc_mag=not args.skip_gdc_mag)
     print(json.dumps(meta, indent=1))
 

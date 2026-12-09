@@ -49,8 +49,7 @@ patch:
   stride: 224
   level: 0
   format: png
-  # PERHATIAN: template instruksi menulis {sat_min: 0.07, white_max: 0.70, dark_max: 0.10}.
-  # Nilai di bawah berasal dari kode praproses aktual (kode_macenko_lama.py); konfirmasi ke Pak Yudi angka mana yang ada di naskah.
+  # Nilai di bawah adalah nilai praproses aktual dari kode_macenko_lama.py (dikonfirmasi Pak Yudi, 9 Des 2026).
   filter:
     pre_mask_min: 0.50
     min_tissue_otsu: 0.70
@@ -65,7 +64,8 @@ macenko:
   stain_max_pct: 99
   ref_slides_count: 10
   ref_patches_per_slide: 10
-  reference_slides: ["?"]  # 10 slide dev di Drive Patches_Macenko_paper/reference/ — isi saat verifikasi Drive
+  reference_params_file: manifests/reference_params.npz  # HE (3x2) & maxC (2,) tersimpan; daftar 10 barcode tidak disimpan di .npz (Opsi A; cek opsional via scripts/check_macenko_reference.py)
+  reference_slides: ["?"]  # belum tersimpan di .npz; isi jika rekonstruksi via check_macenko_reference.py identik
   reference_seed: 42
   per_fold: false
 
@@ -123,5 +123,13 @@ revision:
   five_seeds: [42, 43, 44, 45, 46]
   nested_use_existing_folds: true
   nested_lock_pooling: false
+  nested_reduced: false
+  matching:
+    order_primary: ascending_K   # Sel 35 utama (Tabel 5)
+    order_sensitivity: random    # sensitivitas
+    seed: 42
+    ratios: [1, 2]
+    caliper_sd: null             # tanpa caliper (Sel 35)
+    replace: false               # tanpa pengembalian (Sel 35)
   region_removal_fractions: [0.001, 0.01, 0.05]
   region_removal_n_random: 10
