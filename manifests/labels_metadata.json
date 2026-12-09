@@ -1,0 +1,12 @@
+{
+ "source": "cBioPortal",
+ "profile": "luad_tcga_pan_can_atlas_2018_mutations",
+ "sample_list": "luad_tcga_pan_can_atlas_2018_sequenced",
+ "access_date": "2026-12-09",
+ "n_sequenced": 566,
+ "n_mutant": 70,
+ "n_wildtype": 496,
+ "n_cohort_cases": 200,
+ "n_cohort_mutant": 50,
+ "n_excluded_mutant": 20
+}

@@ -1,0 +1,21 @@
+barcode,protein_changes,kelas_tertinggi,n_gdc_dx_slides,has_40x_dx_slide,app_mag_checked,exclusion_reason
+TCGA-05-4382,E545Q;R222L,c_other,1,False,20x(AppMag),no_40x_diagnostic_slide (20x(AppMag))
+TCGA-05-4402,I759N;T751_I759delinsN,a_sensitising,1,False,20x(AppMag),no_40x_diagnostic_slide (20x(AppMag))
+TCGA-05-4410,R377S,c_other,1,False,unknown(no_AppMag_tag),no_40x_diagnostic_slide (unknown(no_AppMag_tag))
+TCGA-05-5423,L833F;L861Q,b_other_tki,1,False,unknown(no_AppMag_tag),no_40x_diagnostic_slide (unknown(no_AppMag_tag))
+TCGA-17-Z026,G721V,c_other,0,False,,no_diagnostic_slide_in_gdc
+TCGA-17-Z032,E746_A750del,a_sensitising,0,False,,no_diagnostic_slide_in_gdc
+TCGA-17-Z047,L858R,a_sensitising,0,False,,no_diagnostic_slide_in_gdc
+TCGA-17-Z048,D770_N771insGL,b_other_tki,0,False,,no_diagnostic_slide_in_gdc
+TCGA-50-5944,L858R,a_sensitising,0,False,,no_diagnostic_slide_in_gdc
+TCGA-50-6595,G719A;S768I,b_other_tki,0,False,,no_diagnostic_slide_in_gdc
+TCGA-62-8394,L858R,a_sensitising,0,False,,no_diagnostic_slide_in_gdc
+TCGA-62-8402,E746_A750del,a_sensitising,0,False,,no_diagnostic_slide_in_gdc
+TCGA-75-6207,E746_A750del,a_sensitising,1,False,20x(AppMag),no_40x_diagnostic_slide (20x(AppMag))
+TCGA-75-6212,L747_A750delinsP,a_sensitising,1,False,20x(AppMag),no_40x_diagnostic_slide (20x(AppMag))
+TCGA-75-7025,E746_A750del,a_sensitising,1,False,20x(AppMag),no_40x_diagnostic_slide (20x(AppMag))
+TCGA-86-8055,L858R,a_sensitising,1,True,40x(AppMag),has_40x_slide_excluded_in_upstream_qc_or_selection
+TCGA-86-8074,E746_A750del,a_sensitising,1,True,40x(AppMag),has_40x_slide_excluded_in_upstream_qc_or_selection
+TCGA-86-8075,L858R,a_sensitising,1,True,40x(AppMag),has_40x_slide_excluded_in_upstream_qc_or_selection
+TCGA-91-6835,L858R,a_sensitising,0,False,,no_diagnostic_slide_in_gdc
+TCGA-97-8547,E746_A750del,a_sensitising,0,False,,no_diagnostic_slide_in_gdc
