@@ -21,6 +21,7 @@ def plot_fig3_revised(
     out_path: str | Path = "hasil_revisi/Fig3_revised.png",
     nested_cv_auc: float | None = None,
     summary_bars: list[tuple[str, float]] | None = None,
+    bars_csv: str | Path | None = "hasil_revisi/fig3_bars.csv",
 ) -> Path:
     df = pd.read_csv(per_seed_csv)
     col = "holdout_AUROC" if "holdout_AUROC" in df.columns else "auc_holdout"
@@ -29,19 +30,27 @@ def plot_fig3_revised(
         raise ValueError(f"Tidak ada nilai AUROC di {per_seed_csv}")
 
     if summary_bars is None:
-        summary_bars = [
-            ("5-fold CV\n(fold-wise)", 0.827),
-            ("5-fold CV\n(OOF pooled)", 0.774),
-            ("Site-preserved\nCV (OOF)", 0.730),
-            ("Hold-out\n(seed 42)", float(v[0])),
-            ("Hold-out\n(5 seeds)", float(v.mean())),
-            ("Baseline\n(Site / TSS)", 0.717),
-            ("Baseline\n(Patch count)", 0.677),
-        ]
+        if bars_csv is None or not Path(bars_csv).exists():
+            raise FileNotFoundError(
+                "Batang lain Fig. 3 harus dibaca dari file, bukan ditulis di kode. Salin "
+                "revision/fig3_bars_TEMPLATE.csv ke hasil_revisi/fig3_bars.csv, isi label & nilai PERSIS "
+                "seperti Fig. 3 di naskah lama (kolom verified=1 setelah dicek), lalu jalankan ulang.")
+        bars = pd.read_csv(bars_csv)
+        if "verified" in bars.columns and not bars.verified.astype(int).eq(1).all():
+            raise ValueError(f"{bars_csv}: masih ada baris verified=0. Cocokkan dulu dengan Fig. 3 naskah lama.")
+        summary_bars = []
+        for r in bars.itertuples():
+            lbl = str(r.label).replace("\\n", "\n")
+            if str(getattr(r, "kind", "")) == "five_seed":
+                summary_bars.append((lbl, float(v.mean())))   # nilai diambil dari R1_6_per_seed_holdout.csv
+            else:
+                summary_bars.append((lbl, float(r.value)))
 
     labels = [b[0] for b in summary_bars]
     values = [b[1] for b in summary_bars]
-    x5 = next((i for i, lbl in enumerate(labels) if "5 seeds" in lbl), 4)
+    x5 = next((i for i, lbl in enumerate(labels) if "5 seeds" in lbl or "5 seed" in lbl), None)
+    if x5 is None:
+        raise ValueError("Tidak ada batang 5-seed (label harus memuat '5 seeds' atau kind=five_seed).")
 
     if nested_cv_auc is not None:
         labels.insert(2, "Nested CV\n(outer OOF)")
@@ -87,9 +96,10 @@ def main():
     ap = argparse.ArgumentParser(description="Generate Fig3_revised.png (P8)")
     ap.add_argument("--per_seed_csv", default="hasil_revisi/R1_6_per_seed_holdout.csv")
     ap.add_argument("--out_path", default="hasil_revisi/Fig3_revised.png")
+    ap.add_argument("--bars_csv", default="hasil_revisi/fig3_bars.csv")
     ap.add_argument("--nested_cv_auc", type=float, default=None)
     args = ap.parse_args()
-    out = plot_fig3_revised(args.per_seed_csv, args.out_path, nested_cv_auc=args.nested_cv_auc)
+    out = plot_fig3_revised(args.per_seed_csv, args.out_path, nested_cv_auc=args.nested_cv_auc, bars_csv=args.bars_csv)
     print(f"Saved: {out}")
 
 

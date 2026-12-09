@@ -4,9 +4,13 @@
 seed: 42
 
 paths:
-  data_root: /content/drive/MyDrive/TCGA-LUAD-WSI
-  work_dir: /content/drive/MyDrive/EGFR_DenseNet201_ABMIL_py
-  zip_subdir: ""
+  # RunPod: semua data di network volume /workspace (lihat scripts/runpod_sync_data.sh).
+  # Colab lama: data_root=/content/drive/MyDrive/TCGA-LUAD-WSI, work_dir=/content/drive/MyDrive/EGFR_DenseNet201_ABMIL_py
+  data_root: /workspace/data/TCGA-LUAD-WSI          # berisi Patches_Macenko/{macenko_summary.csv, zip_index.csv, reference/}
+  work_dir: /workspace/data/EGFR_DenseNet201_ABMIL_py # fitur .pt, splits.json, inventaris_patch.csv, 03_/04_/05_
+  zip_subdir: Patches_Macenko
+  zip_index_csv: ""   # kosong = cari <data_root>/<zip_subdir>/zip_index.csv (mode fitur saja, ZIP patch tidak disalin)
+  model_store: /workspace/data/model_fold   # state_dict model fold (tidak masuk repo; dipakai ulang P5/P11)
   tissue_summary: ""
   patch_summary: ""
   extract_batch: 128
@@ -15,6 +19,19 @@ paths:
   scan_threads: 1
   skip_verify: false
   tag: v3
+
+drive:
+  # Google Drive milik Atta/Jennie (tujuan salinan semua bahan komputasi), dibaca lewat rclone.
+  rclone_remote: gdrive                                   # nama remote di `rclone config`
+  target_folder_id: 1YGOywI85uTpXiCsytcNE_VDKjXrLwku-    # Riset_2_EGFR_DenseNet201_IJIES (milik Atta)
+  source_work_folder_id: 1GCs4Temrh8msLWRrR-2YODpAjYisohRs  # EGFR_DenseNet201_ABMIL_py (milik Natasya, sumber asli)
+  source_wsi_folder_id: 1K1oUrG5TlJ6WztFemMn3QBLe3kF5myw3   # TCGA-LUAD-WSI (sumber asli)
+  komputasi_subdir: komputasi                             # <target>/komputasi/{EGFR_DenseNet201_ABMIL_py,TCGA-LUAD-WSI}
+  hasil_subdir: hasil_runpod                              # cadangan hasil_revisi/, results/, checkpoints/
+
+runpod:
+  gpu: "A100 SXM 80GB (117 GB RAM)"   # fitur DenseNet ±44 GB muat di VRAM; alternatif A100 PCIe 80GB
+  volume_gb: 150
 
 tissue:
   thumb_downsample: 32
@@ -32,6 +49,8 @@ patch:
   stride: 224
   level: 0
   format: png
+  # PERHATIAN: template instruksi menulis {sat_min: 0.07, white_max: 0.70, dark_max: 0.10}.
+  # Nilai di bawah berasal dari kode praproses aktual (kode_macenko_lama.py); konfirmasi ke Pak Yudi angka mana yang ada di naskah.
   filter:
     pre_mask_min: 0.50
     min_tissue_otsu: 0.70
@@ -79,6 +98,13 @@ optim:
   max_epochs: 50
   patience: 10
   final_epochs: 21
+
+gate:   # Fase 1: angka lama yang WAJIB tereproduksi sebelum tahap lain boleh jalan
+  holdout_auc_s42: 0.713
+  oof_auc_s42: 0.774
+  tol: 0.0015
+  n_params: 525058
+  perm_p_two_sided_approx: 0.046
 
 tuning:
   hidden_grid: [128, 256]

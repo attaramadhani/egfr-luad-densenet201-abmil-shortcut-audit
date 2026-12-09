@@ -44,7 +44,8 @@ def make_paths(cfg: dict | None = None, data_root: str | None = None,
     if not dr:
         base = "/content/drive/MyDrive"
         if not os.path.isdir(base):
-            fail("Google Drive belum ter-mount. Jalankan drive.mount('/content/drive') atau isi data_root.")
+            fail("paths.data_root kosong dan Google Drive Colab tidak ter-mount. Di RunPod isi paths.data_root "
+                 "di config.yaml (mis. /workspace/data/TCGA-LUAD-WSI).")
         cands = [base] + [os.path.join(base, x) for x in sorted(os.listdir(base))]
         found = [c for c in cands if _sub_in(c)]
         if not found:
@@ -87,6 +88,43 @@ def make_paths(cfg: dict | None = None, data_root: str | None = None,
     return paths
 
 
+def list_zip_rel_paths(paths: dict) -> list[str]:
+    """Daftar path relatif ZIP patch (mis. ``train/Mutant/TCGA-XX-XXXX.zip``) terhadap ZIP_DIR.
+
+    Urutan sumber:
+    1. ZIP fisik di ZIP_DIR (seperti di Colab/Drive lama).
+    2. ``zip_index.csv`` (kolom ``rel``) di ZIP_DIR atau path ``paths.zip_index_csv`` di config.
+       Ini *mode fitur saja* untuk RunPod: ZIP patch (ratusan GB) tidak perlu disalin,
+       karena training/inferensi hanya membaca fitur ``.pt``. Nama ZIP tetap dibutuhkan
+       karena tersimpan di metadata setiap berkas fitur (dicek oleh ``read_feature``).
+    3. Field ``zip`` di cache seleksi ``selection_all/*.json.gz`` (dibuat Tahap 1 lama).
+    """
+    zip_dir = paths["ZIP_DIR"]
+    rels = sorted(zp.relative_to(zip_dir).as_posix() for zp in Path(zip_dir).rglob("*.zip"))
+    if rels:
+        return rels
+    cfg_idx = (paths.get("cfg") or {}).get("paths", {}).get("zip_index_csv") or ""
+    for idx in [cfg_idx, f"{zip_dir}/zip_index.csv"]:
+        if idx and os.path.exists(idx):
+            df = pd.read_csv(idx)
+            if "rel" not in df.columns:
+                fail(f"{idx} harus punya kolom 'rel' (path relatif zip terhadap folder Patches_Macenko*).")
+            rels = sorted(df.rel.astype(str).str.replace("\\", "/", regex=False).str.lstrip("/"))
+            log(f"Mode fitur saja: daftar {len(rels)} ZIP dibaca dari {idx} (ZIP fisik tidak ada).")
+            return rels
+    sel_dir = paths.get("DIR_PATCHLIST")
+    if sel_dir and os.path.isdir(sel_dir):
+        rels = []
+        for gz in sorted(Path(sel_dir).glob("*.json.gz")):
+            with gzip.open(gz, "rt") as f:
+                rels.append(json.load(f)["zip"])
+        if rels:
+            log(f"Mode fitur saja: daftar {len(rels)} ZIP dibaca dari cache seleksi {sel_dir}.")
+            return sorted(rels)
+    fail(f"Tidak ada ZIP patch di {zip_dir}, tidak ada zip_index.csv, dan cache selection_all kosong. "
+         "Buat zip_index.csv dengan scripts/make_zip_index.py.")
+
+
 def load_catalog(paths: dict):
     zip_dir = paths["ZIP_DIR"]
     A = paths["A"]
@@ -112,9 +150,8 @@ def load_catalog(paths: dict):
         fail(f"Kolom split di summary hanya boleh 'train'/'test'; ditemukan: {bad_split}")
 
     zip_of = {}
-    for zp in sorted(Path(zip_dir).rglob("*.zip")):
-        rel = zp.relative_to(zip_dir).as_posix()
-        cid = cid_of(rel) or zp.stem
+    for rel in list_zip_rel_paths(paths):
+        cid = cid_of(rel) or Path(rel).stem
         if cid in zip_of:
             fail(f"Case {cid} punya lebih dari satu zip:\n  {zip_of[cid]}\n  {rel}")
         zip_of[cid] = rel
@@ -305,9 +342,9 @@ def inspect_macenko_reference(paths: dict) -> dict:
     """Inspect Macenko reference_params.npz (if present on Drive) and reconstruct 10 ref slide IDs."""
     zip_dir = paths["ZIP_DIR"]
     ref_npz = Path(zip_dir) / "reference" / "reference_params.npz"
-    train_zips = sorted((Path(zip_dir) / "train").rglob("*.zip"))
+    train_zips = [r for r in list_zip_rel_paths(paths) if r.lower().startswith("train/")]
     rng = np.random.default_rng(int(paths["cfg"].get("macenko", {}).get("reference_seed", 42)))
-    picked = [cid_of(train_zips[i].name) or train_zips[i].stem for i in rng.permutation(len(train_zips))[:10]] if train_zips else []
+    picked = [cid_of(Path(train_zips[i]).name) or Path(train_zips[i]).stem for i in rng.permutation(len(train_zips))[:10]] if train_zips else []
     info = {"ref_npz_exists": ref_npz.exists(), "reconstructed_ref_slides_seed42": picked}
     if ref_npz.exists():
         z = np.load(ref_npz, allow_pickle=True)

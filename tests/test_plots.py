@@ -25,12 +25,21 @@ class TestPlots(unittest.TestCase):
                 }
             ).to_csv(csv_path, index=False)
 
-            res = plot_fig3_revised(csv_path, out_png)
+            bars = Path(tmp) / "fig3_bars.csv"
+            pd.DataFrame({"label": ["CV", "Hold-out\\n(5 seeds)", "Baseline K"], "value": [0.8, None, 0.6],
+                          "kind": ["fixed", "five_seed", "fixed"], "verified": [1, 1, 1]}).to_csv(bars, index=False)
+            with self.assertRaises(FileNotFoundError):
+                plot_fig3_revised(csv_path, out_png, bars_csv=Path(tmp) / "tidak_ada.csv")
+            unverified = Path(tmp) / "bars_unverified.csv"
+            pd.read_csv(bars).assign(verified=0).to_csv(unverified, index=False)
+            with self.assertRaises(ValueError):
+                plot_fig3_revised(csv_path, out_png, bars_csv=unverified)
+            res = plot_fig3_revised(csv_path, out_png, bars_csv=bars)
             self.assertTrue(res.exists())
             self.assertGreater(res.stat().st_size, 10000)
 
             out_nested = Path(tmp) / "Fig3_with_nested.png"
-            res2 = plot_fig3_revised(csv_path, out_nested, nested_cv_auc=0.695)
+            res2 = plot_fig3_revised(csv_path, out_nested, nested_cv_auc=0.695, bars_csv=bars)
             self.assertTrue(res2.exists())
             self.assertGreater(res2.stat().st_size, 10000)
 

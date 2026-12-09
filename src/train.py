@@ -327,65 +327,95 @@ def build_cv_30configs_table(cv_json_path: str | Path, s1_keys: list[str] | None
     return pd.DataFrame(rows)
 
 
+def export_patients_csv(X: Exp, repo_root: str | Path = ".") -> pd.DataFrame:
+    """manifests/patients.csv dari splits.json + inventaris di Drive (sumber kebenaran fold)."""
+    root = Path(repo_root)
+    (root / "manifests").mkdir(parents=True, exist_ok=True)
+    fold_of = {pid: f_idx for f_idx, f in enumerate(X.splits["folds"]) for pid in f["val"]}
+    rows = []
+    for r in X.man.itertuples():
+        rows.append({"patient_id": r.case_id, "label": int(r.y),
+                     "split": "dev" if r.split == "train" else "holdout",
+                     "fold": fold_of.get(r.case_id, ""), "K": int(r.n_used)})
+    df = pd.DataFrame(rows)
+    df.to_csv(root / "manifests/patients.csv", index=False)
+    return df
+
+
+def export_cv_table(X: Exp, repo_root: str | Path = ".") -> pd.DataFrame:
+    """results/cv_30configs_per_fold.csv (hanya membaca cache CV lama, tanpa training)."""
+    root = Path(repo_root)
+    (root / "results").mkdir(parents=True, exist_ok=True)
+    s1, _, tune, _, _, s2 = X.run_all(train_missing=False)
+    s1_k = [X.key(cfg) for cfg, _ in s1.values()]
+    s2_k = [X.key(r["cfg"]) for n, r in s2.items() if n != "attention"]
+    df = build_cv_30configs_table(X.CV_PATH, s1_k, list(tune.keys()), s2_k)
+    df.to_csv(root / "results/cv_30configs_per_fold.csv", index=False)
+    return df
+
+
+def train_fold_models(X: Exp, cfg: dict, seed: int, save_dir: str | Path | None = None):
+    """Latih 5 model fold (early stopping, sama seperti CV utama). Return (models, {pid: prob} OOF).
+    Bila save_dir diisi, state_dict tiap fold disimpan (tidak masuk repo; dipakai ulang P5/P11)."""
+    models, oof = {}, {}
+    for f_idx, f in enumerate(X.splits["folds"]):
+        path = None if save_dir is None else Path(save_dir) / f"{X.IN_DIM}_s{seed}_fold{f_idx}.pt"
+        if path is not None and path.exists():
+            m = MILNet(X.IN_DIM, cfg["hidden"], cfg["attn"], cfg["dropout"], cfg["pooling"]).to(X.dev)
+            m.load_state_dict(torch.load(path, map_location=X.dev, weights_only=True))
+        else:
+            m, _, _ = X.train_model(cfg, f["train"], f["val"], seed=seed)
+            if path is not None:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                torch.save(m.state_dict(), path)
+        m.eval()
+        models[f_idx] = m
+        _, p = X.predict(m, f["val"])
+        oof.update({pid: float(v) for pid, v in zip(f["val"], p)})
+    return models, oof
+
+
+def _merge_col(csv_path: Path, key_ids: list, col: str, values) -> pd.DataFrame:
+    """Tambah/timpa satu kolom prediksi di CSV (patient_id, ...), supaya tahap bisa dijalankan terpisah."""
+    new = pd.DataFrame({"patient_id": list(key_ids), col: [float(v) for v in values]})
+    if csv_path.exists():
+        old = pd.read_csv(csv_path)
+        if col in old.columns:
+            old = old.drop(columns=[col])
+        new = old.merge(new, on="patient_id", how="outer")
+    cols = ["patient_id"] + sorted(c for c in new.columns if c != "patient_id")
+    new = new[cols].sort_values("patient_id").reset_index(drop=True)
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+    new.to_csv(csv_path, index=False)
+    return new
+
+
+def export_final_models(X: Exp, cfg: dict, seeds, prefix: str, fixed_epochs: int = 21,
+                        repo_root: str | Path = ".") -> pd.DataFrame:
+    """Model final (160 dev, epoch tetap) per seed -> checkpoints/abmil_<prefix>_s<seed>.pt
+    dan kolom <prefix>_s<seed> di results/holdout_pred.csv. prefix: 'dense' atau 'uni'."""
+    root = Path(repo_root)
+    (root / "checkpoints").mkdir(parents=True, exist_ok=True)
+    test_ids = list(X.splits["test"])
+    out = None
+    for s in seeds:
+        m, _, _ = X.train_model(cfg, X.splits["dev"], None, fixed_epochs=fixed_epochs, seed=s)
+        torch.save(m.state_dict(), root / f"checkpoints/abmil_{prefix}_s{s}.pt")
+        _, p = X.predict(m, test_ids)
+        out = _merge_col(root / "results/holdout_pred.csv", test_ids, f"{prefix}_s{s}", p)
+        log(f"Model final {prefix} seed {s} tersimpan.")
+    return out
+
+
 def export_revision_artifacts(X: Exp, best_cfg: dict, fixed_epochs: int = 21,
                               seeds: tuple[int, ...] = (42, 43, 44, 45, 46),
                               repo_root: str | Path = ".", X_uni: Exp | None = None):
-    """Export P1 artifacts (manifests/patients.csv, results/*.csv, checkpoints/*.pt)."""
-    root = Path(repo_root)
-    (root / "manifests").mkdir(parents=True, exist_ok=True)
-    (root / "results").mkdir(parents=True, exist_ok=True)
-    (root / "checkpoints").mkdir(parents=True, exist_ok=True)
-
-    # 1. manifests/patients.csv
-    fold_of = {}
-    for f_idx, f in enumerate(X.splits["folds"]):
-        for pid in f["val"]:
-            fold_of[pid] = f_idx
-    pat_rows = []
-    for r in X.man.itertuples():
-        sp = "dev" if r.split == "train" else "holdout"
-        pat_rows.append(
-            {
-                "patient_id": r.case_id,
-                "label": int(r.y),
-                "split": sp,
-                "fold": fold_of.get(r.case_id, ""),
-                "K": int(r.n_used),
-            }
-        )
-    pd.DataFrame(pat_rows).to_csv(root / "manifests/patients.csv", index=False)
-
-    # 2. results/cv_30configs_per_fold.csv
-    s1, _, tune, _, _, s2 = X.run_all(train_missing=False)
-    s1_k = [X.key(cfg) for cfg, _ in s1.values()]
-    tune_k = list(tune.keys())
-    s2_k = [X.key(r["cfg"]) for n, r in s2.items() if n != "attention"]
-    cv_df = build_cv_30configs_table(X.CV_PATH, s1_k, tune_k, s2_k)
-    cv_df.to_csv(root / "results/cv_30configs_per_fold.csv", index=False)
-
-    # 3. results/oof_pred.csv (seed 42)
-    oof_rows = []
-    for f in X.splits["folds"]:
-        model, _, _ = X.train_model(best_cfg, f["train"], f["val"], seed=42)
-        _, p = X.predict(model, f["val"])
-        for pid, prob in zip(f["val"], p):
-            oof_rows.append({"patient_id": pid, "dense_s42": float(prob)})
-    pd.DataFrame(oof_rows).sort_values("patient_id").to_csv(root / "results/oof_pred.csv", index=False)
-
-    # 4. checkpoints + results/holdout_pred.csv
-    test_ids = list(X.splits["test"])
-    ho_df = pd.DataFrame({"patient_id": test_ids})
-    for s in seeds:
-        m, _, _ = X.train_model(best_cfg, X.splits["dev"], None, fixed_epochs=fixed_epochs, seed=s)
-        torch.save(m.state_dict(), root / f"checkpoints/abmil_dense_s{s}.pt")
-        _, p = X.predict(m, test_ids)
-        ho_df[f"dense_s{s}"] = p
-
+    """Kompatibilitas lama. Untuk RunPod pakai scripts/run_stage.py (tahap gate, export_dense, export_uni)
+    supaya DenseNet dan UNI tidak dimuat bersamaan (memori)."""
+    export_patients_csv(X, repo_root)
+    export_cv_table(X, repo_root)
+    _, oof = train_fold_models(X, best_cfg, 42)
+    _merge_col(Path(repo_root) / "results/oof_pred.csv", list(oof), "dense_s42", list(oof.values()))
+    export_final_models(X, best_cfg, seeds, "dense", fixed_epochs, repo_root)
     if X_uni is not None:
-        for s in seeds:
-            mu, _, _ = X_uni.train_model(best_cfg, X_uni.splits["dev"], None, fixed_epochs=fixed_epochs, seed=s)
-            torch.save(mu.state_dict(), root / f"checkpoints/abmil_uni_s{s}.pt")
-            _, pu = X_uni.predict(mu, test_ids)
-            ho_df[f"uni_s{s}"] = pu
-    ho_df.to_csv(root / "results/holdout_pred.csv", index=False)
-    log("Artefak P1 berhasil diekspor ke manifests/, results/, checkpoints/.")
+        export_final_models(X_uni, best_cfg, seeds, "uni", fixed_epochs, repo_root)

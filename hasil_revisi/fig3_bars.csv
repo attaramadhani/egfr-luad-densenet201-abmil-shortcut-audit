@@ -1,0 +1,8 @@
+label,value,kind,verified,sumber
+5-fold CV\n(fold-wise),0.827,fixed,1,05_analisis_tambahan_revisi1/C1_site_preserved_cv_7e86caa80d12.json (cv_utama_mean_auc=0.8271)
+5-fold CV\n(OOF pooled),0.774,fixed,1,05_analisis_tambahan_revisi1/UB2_shortcut_baselines_7e86caa80d12.csv (auroc_oof160=0.7744)
+Site-preserved\nCV (OOF),0.730,fixed,1,05_analisis_tambahan_revisi1/C1_site_preserved_cv_7e86caa80d12.json (pooled_oof_auc=0.7304)
+Hold-out\n(seed 42),0.713,fixed,1,05_analisis_tambahan_revisi1/UB2_shortcut_baselines_7e86caa80d12.csv (auroc_holdout40=0.7133)
+Hold-out\n(5 seeds),,five_seed,1,otomatis dari R1_6_per_seed_holdout.csv
+Baseline\n(Site / TSS),0.717,fixed,1,05_analisis_tambahan_revisi1/UB2_shortcut_baselines_7e86caa80d12.csv (auroc_holdout40=0.7167)
+Baseline\n(Patch count),0.677,fixed,1,05_analisis_tambahan_revisi1/UB2_shortcut_baselines_7e86caa80d12.csv (auroc_holdout40=0.6767)

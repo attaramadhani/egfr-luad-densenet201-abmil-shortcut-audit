@@ -44,8 +44,8 @@ revision/
   egfr_revision_training.py  # GPU revision experiments (nested_cv with resume, region_removal, fixed_k)
   hooks.py                   # Adapter connecting egfr_revision_training.py to src/train.Exp
 notebooks/
-  01_pipeline_utama.ipynb    # Colab runner for Fase 1 reproduction & P1/P2 artifact export
-  02_revisi_ijies.ipynb      # Colab A100 runner for P3, P4, P5, P6, P8, P10, P11
+  01_pipeline_utama.ipynb    # RunPod runner: env, gerbang Fase 1, ekspor P1/P2/P7, UNI (P10)
+  02_revisi_ijies.ipynb      # RunPod runner: P5, statistik, Fig. 3, P11, P3
 manifests/                   # cases.csv, labels.csv, exclusions.csv, patients.csv, labels_metadata.json
 results/                     # Exported prediction CSVs, 30-config CV table, baselines, matching sets
 checkpoints/                 # Lightweight ABMIL state_dicts (~2 MB each; no WSI/patch/UNI weights)
@@ -62,10 +62,29 @@ python -m unittest discover -s tests -v
 python src/labels.py --cohort_csv manifests/patients.csv --out_dir manifests
 ```
 
-### 2. Google Colab A100 (Feature Bags & GPU Revision Experiments)
-1. Mount Google Drive containing `EGFR_DenseNet201_ABMIL_py` and `TCGA-LUAD-WSI`.
-2. Open [`notebooks/01_pipeline_utama.ipynb`](notebooks/01_pipeline_utama.ipynb) to verify the Fase 1 reproduction gate (`0.713` hold-out AUROC, `0.774` OOF pooled AUROC, `525,058` parameters) and export P1 artifacts (`results/`, `checkpoints/`, `hasil_revisi/software_versions.json`).
-3. Open [`notebooks/02_revisi_ijies.ipynb`](notebooks/02_revisi_ijies.ipynb) to run P5 fixed-$K$ inference, `revision/egfr_revision_stats.py`, P8 `Fig3_revised.png`, P11 `region_removal`, P3 `nested_cv` (supports multi-session resume via `fold_<k>.json`), and P10 `uni_oof_pred.csv`.
+### 2. RunPod (A100 SXM 80 GB) — semua eksperimen GPU
+
+Data yang dibutuhkan hanya fitur `.pt` dan cache hasil lama (±70 GB). ZIP patch tidak disalin: katalog
+dibaca dari `zip_index.csv` (mode "fitur saja", lihat `scripts/make_zip_index.py`).
+
+```bash
+bash scripts/runpod_setup.sh                 # clone, pip install, rclone, pytest
+rclone config                                # buat remote "gdrive" (login akun Drive)
+bash scripts/runpod_sync_data.sh             # Drive -> /workspace/data  (atau --from-source)
+python scripts/run_stage.py --stage env
+python scripts/run_stage.py --stage gate     # WAJIB lulus: hold-out 0,713, OOF 0,774, 525.058 parameter, tanpa ties
+python scripts/run_stage.py --stage export_dense
+python scripts/run_stage.py --stage export_uni
+python scripts/run_stage.py --stage p5
+cp revision/fig3_bars_TEMPLATE.csv hasil_revisi/fig3_bars.csv   # isi & verifikasi dari Fig. 3 naskah lama
+python scripts/run_stage.py --stage stats
+python scripts/run_stage.py --stage p11
+python scripts/run_stage.py --stage p3_smoke
+nohup python scripts/run_stage.py --stage p3 > hasil_revisi/logs/p3.out 2>&1 &   # ±10 jam, auto-resume
+bash scripts/runpod_backup_results.sh        # cadangkan ke Drive sebelum pod dihapus
+```
+
+Status tiap tahap: `hasil_revisi/stage_status.json`. Notebook `notebooks/01_*.ipynb` dan `02_*.ipynb` memanggil tahap yang sama.
 
 ## Citation
 

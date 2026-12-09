@@ -1,0 +1,8 @@
+label,value,kind,verified,sumber
+5-fold CV\n(fold-wise),0.827,fixed,0,naskah lama Fig. 3 - cek
+5-fold CV\n(OOF pooled),0.774,fixed,0,naskah lama Fig. 3 - cek
+Site-preserved\nCV (OOF),0.730,fixed,0,DIISI ANTIGRAVITY (belum terverifikasi) - cek di naskah/C1_site_preserved_cv_*.json
+Hold-out\n(seed 42),0.713,fixed,0,naskah lama Fig. 3 - cek
+Hold-out\n(5 seeds),,five_seed,1,otomatis dari R1_6_per_seed_holdout.csv
+Baseline\n(Site / TSS),0.717,fixed,0,DIISI ANTIGRAVITY (belum terverifikasi) - cek di UB2_*.csv
+Baseline\n(Patch count),0.677,fixed,0,DIISI ANTIGRAVITY (belum terverifikasi) - cek di UB2_*.csv

@@ -14,8 +14,8 @@ TCGA-62-8402,E746_A750del,a_sensitising,0,False,,no_diagnostic_slide_in_gdc
 TCGA-75-6207,E746_A750del,a_sensitising,1,False,20x(AppMag),no_40x_diagnostic_slide (20x(AppMag))
 TCGA-75-6212,L747_A750delinsP,a_sensitising,1,False,20x(AppMag),no_40x_diagnostic_slide (20x(AppMag))
 TCGA-75-7025,E746_A750del,a_sensitising,1,False,20x(AppMag),no_40x_diagnostic_slide (20x(AppMag))
-TCGA-86-8055,L858R,a_sensitising,1,True,40x(AppMag),has_40x_slide_excluded_in_upstream_qc_or_selection
-TCGA-86-8074,E746_A750del,a_sensitising,1,True,40x(AppMag),has_40x_slide_excluded_in_upstream_qc_or_selection
-TCGA-86-8075,L858R,a_sensitising,1,True,40x(AppMag),has_40x_slide_excluded_in_upstream_qc_or_selection
+TCGA-86-8055,L858R,a_sensitising,1,True,40x(AppMag),has_40x_slide_absent_from_upstream_label_egfr_csv
+TCGA-86-8074,E746_A750del,a_sensitising,1,True,40x(AppMag),has_40x_slide_absent_from_upstream_label_egfr_csv
+TCGA-86-8075,L858R,a_sensitising,1,True,40x(AppMag),has_40x_slide_absent_from_upstream_label_egfr_csv
 TCGA-91-6835,L858R,a_sensitising,0,False,,no_diagnostic_slide_in_gdc
 TCGA-97-8547,E746_A750del,a_sensitising,0,False,,no_diagnostic_slide_in_gdc
