@@ -18,6 +18,7 @@ from revision.egfr_revision_stats import (
     r15_explain_oof_drop,
     r15_fixedk_variance,
     r15_matching,
+    r25_backbones,
 )
 
 
@@ -122,6 +123,17 @@ class TestBaselineAndMatching(unittest.TestCase):
         self.assertIn("fullbag_oof_seeds", meta["fullbag_source"])
         self.assertAlmostEqual(meta["fullbag_OOF_AUROC_mean_pred"], 1.0)
         self.assertIn("42", meta["per_seed_full_vs_fixedk"])
+
+    def test_r25_backbones_works_on_three_oof_seeds(self):
+        pat = self._make_patients()
+        dev = pat[pat.split == "dev"].copy().reset_index(drop=True)
+        rng = np.random.default_rng(7)
+        for s in (42, 43, 44):
+            dev[f"uni_s{s}"] = np.clip(np.where(dev.label == 1, 0.72, 0.28) + rng.normal(0, 0.12, len(dev)), 0.01, 0.99)
+            dev[f"dense_s{s}"] = np.clip(np.where(dev.label == 1, 0.58, 0.42) + rng.normal(0, 0.15, len(dev)), 0.01, 0.99)
+        per, summ = r25_backbones(dev, seeds=(42, 43, 44))
+        self.assertEqual(per["seed"].tolist(), [42, 43, 44])
+        self.assertGreater(summ["mean_seed_AUROC_UNI"], summ["mean_seed_AUROC_Dense"])
 
 
 if __name__ == "__main__":

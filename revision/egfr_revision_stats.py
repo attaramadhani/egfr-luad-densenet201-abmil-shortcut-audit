@@ -734,12 +734,59 @@ def main():
     tr.to_csv(O("R2_3_trimming.csv"), index=False)
     log("== R2.3 case-selection trimming\n" + tr.round(3).to_string())
 
-    # R2.5
+    # R2.5 (Hold-out 5-seed + OOF 3-seed RunPod deterministic)
     if any(c.startswith("uni_s") for c in ho.columns):
         per, summ = r25_backbones(hold)
         per.to_csv(O("R2_5_backbone_per_seed.csv"), index=False)
         log("== R2.5 UNI vs DenseNet201 (paired, same 40 cases)\n" + per.round(3).to_string(index=False))
         log(json.dumps(summ, indent=1, default=lambda x: round(float(x), 3) if np.isscalar(x) else str(x)))
+
+    if os.path.exists(P("uni_oof_pred.csv")) and os.path.exists(P("dense_runpod_oof_pred.csv")):
+        uo = pd.read_csv(P("uni_oof_pred.csv"))
+        do = pd.read_csv(P("dense_runpod_oof_pred.csv"))
+        oof_seeds = sorted(
+            int(c.removeprefix("uni_s"))
+            for c in uo.columns
+            if c.startswith("uni_s") and f"dense_s{c.removeprefix('uni_s')}" in do.columns
+        )
+        if oof_seeds:
+            m_oof = dev[["patient_id", "label"]].merge(
+                uo[["patient_id"] + [f"uni_s{s}" for s in oof_seeds]], on="patient_id"
+            ).merge(
+                do[["patient_id"] + [f"dense_s{s}" for s in oof_seeds]], on="patient_id"
+            )
+            per_o, summ_o = r25_backbones(m_oof, seeds=tuple(oof_seeds))
+            per_o.to_csv(O("R2_5_oof_backbone_per_seed.csv"), index=False)
+            log(f"== R2.5 OOF UNI vs DenseNet201 (paired, same {len(m_oof)} cases, RunPod)\n" + per_o.round(3).to_string(index=False))
+            log(json.dumps(summ_o, indent=1, default=lambda x: round(float(x), 3) if np.isscalar(x) else str(x)))
+
+    # Tabel 5: CI bootstrap terstratifikasi (2.000 resample, persentil) untuk K-matched 1:1/1:2 & fixed-K Colab
+    t5_rows = []
+    dev_idx = dev.set_index("patient_id")
+    hold_idx = hold.set_index("patient_id")
+    for eval_set, ref_df in (("OOF", dev_idx), ("Hold-out", hold_idx)):
+        for ratio in ("1:1", "1:2"):
+            sub = m_sets[(m_sets.eval_set == eval_set) & (m_sets.ratio == ratio) & (m_sets["order"] == "ascending_K")]
+            d = ref_df.loc[sub.patient_id]
+            for col, metric_lbl in (("dense_s42", "Model"), ("bl_site", "Site"), ("bl_count", "Count")):
+                lo, hi, n_ok = boot_ci(lambda yy, ss: auc(yy, ss), d.label.values, d[col].values)
+                t5_rows.append(dict(analysis=f"K-matched {ratio}", eval_set=eval_set, metric=metric_lbl,
+                                    n=len(d), n_mutant=int(d.label.sum()), auroc=auc(d.label.values, d[col].values),
+                                    ci_low=lo, ci_high=hi, boot_valid=n_ok))
+    fk_colab_path = P("fixedk_colab_mean_pred.csv")
+    if os.path.exists(fk_colab_path):
+        fkc = pd.read_csv(fk_colab_path)
+        for eval_set, sp_val, ref_df in (("OOF", "dev", dev_idx), ("Hold-out", "holdout", hold_idx)):
+            sub_fk = fkc[fkc.split == sp_val].set_index("patient_id").reindex(ref_df.index)
+            lo, hi, n_ok = boot_ci(lambda yy, ss: auc(yy, ss), ref_df.label.values, sub_fk.fixedk_mean.values)
+            t5_rows.append(dict(analysis="Fixed-K Colab (K=2000)", eval_set=eval_set, metric="Model",
+                                n=len(ref_df), n_mutant=int(ref_df.label.sum()),
+                                auroc=auc(ref_df.label.values, sub_fk.fixedk_mean.values),
+                                ci_low=lo, ci_high=hi, boot_valid=n_ok))
+    if t5_rows:
+        t5_df = pd.DataFrame(t5_rows)
+        t5_df.to_csv(O("R1_5_table5_stratified_ci.csv"), index=False)
+        log("== Table 5 stratified bootstrap CIs (2000 resamples, percentile)\n" + t5_df.round(3).to_string(index=False))
 
     dev.to_csv(O("dev_with_baselines.csv"), index=False)
     hold.to_csv(O("holdout_with_baselines.csv"), index=False)

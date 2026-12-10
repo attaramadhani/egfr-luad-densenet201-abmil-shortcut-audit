@@ -291,36 +291,25 @@ def stage_export_uni(cfg):
         _merge_col(uni_oof_path, list(oof), f"uni_s{s}", list(oof.values()))
     _stamp_csv(uni_oof_path, env)
 
-    # Pastikan dense_runpod_oof_pred.csv tersedia & hitung perbandingan berpasangan 160 pasien OOF
+    # Pastikan dense_runpod_oof_pred.csv tersedia & hitung perbandingan berpasangan 160 pasien OOF via r25_backbones
     dense_oof_path = ROOT / "results/dense_runpod_oof_pred.csv"
     if dense_oof_path.exists():
+        from revision.egfr_revision_stats import r25_backbones
+
         pat_src = COLAB_RESULTS_DIR / "patients.csv" if (COLAB_RESULTS_DIR / "patients.csv").exists() else ROOT / "manifests/patients.csv"
         dev = pd.read_csv(pat_src).query("split == 'dev'").copy()
         uo = pd.read_csv(uni_oof_path)
         do = pd.read_csv(dense_oof_path)
-        m = dev.merge(uo[["patient_id"] + [f"uni_s{s}" for s in seeds]], on="patient_id").merge(
+        m = dev[["patient_id", "label"]].merge(
+            uo[["patient_id"] + [f"uni_s{s}" for s in seeds]], on="patient_id"
+        ).merge(
             do[["patient_id"] + [f"dense_s{s}" for s in seeds]], on="patient_id"
         )
-        per_seed = {}
-        for s in seeds:
-            au, ad = float(auc_safe(m.label, m[f"uni_s{s}"])), float(auc_safe(m.label, m[f"dense_s{s}"]))
-            d, se, p = delong_paired(m.label.values, m[f"uni_s{s}"].values, m[f"dense_s{s}"].values)
-            per_seed[str(s)] = dict(uni_oof_auc=au, dense_runpod_oof_auc=ad, delta=float(d), delong_se=float(se), delong_p=float(p))
-        u_mean = m[[f"uni_s{s}" for s in seeds]].mean(axis=1).values
-        d_mean = m[[f"dense_s{s}" for s in seeds]].mean(axis=1).values
-        dm, sem, pm = delong_paired(m.label.values, u_mean, d_mean)
-        p10_sum = dict(
-            seeds=seeds,
-            n_dev=len(m),
-            per_seed=per_seed,
-            averaged_pred_uni_oof_auc=float(auc_safe(m.label, u_mean)),
-            averaged_pred_dense_runpod_oof_auc=float(auc_safe(m.label, d_mean)),
-            averaged_pred_delta=float(dm),
-            averaged_pred_delong_p=float(pm),
-            **env,
-        )
-        json.dump(p10_sum, open(OUT / "p10_uni_vs_dense_runpod_oof.json", "w", encoding="utf-8"), indent=2)
-        log("P10 OOF summary:", json.dumps(p10_sum, indent=2))
+        per_df, summ = r25_backbones(m, seeds=tuple(seeds))
+        per_df.to_csv(OUT / "R2_5_oof_backbone_per_seed.csv", index=False)
+        p10_sum = dict(seeds=seeds, n_dev=len(m), per_seed=per_df.to_dict("records"), **summ, **env)
+        json.dump(p10_sum, open(OUT / "p10_uni_vs_dense_runpod_oof.json", "w", encoding="utf-8"), indent=2, default=float)
+        log("P10 OOF summary (r25_backbones):", json.dumps(p10_sum, indent=2, default=float))
 
     # Juga simpan 5-seed UNI hold-out RunPod deterministik terpisah agar results/colab_original tetap utuh
     uni_dir = ROOT / "results/runpod_uni_det"
@@ -415,13 +404,19 @@ def stage_stats(cfg):
         p = src_dir / fn
         if p.exists():
             shutil.copy2(p, Path("data") / fn)
-    for extra in (ROOT / "results/fixedk_pred.csv", ROOT / "results/fullbag_oof_seeds.csv"):
+    for extra in (
+        ROOT / "results/fixedk_pred.csv",
+        ROOT / "results/fullbag_oof_seeds.csv",
+        ROOT / "results/uni_oof_pred.csv",
+        ROOT / "results/dense_runpod_oof_pred.csv",
+        COLAB_RESULTS_DIR / "fixedk_colab_mean_pred.csv",
+    ):
         if extra.exists():
             shutil.copy2(extra, Path("data") / extra.name)
 
     for c in ([sys.executable, "revision/egfr_revision_stats.py", "--data_dir", "data/", "--out_dir", "hasil_revisi/", "--results_dir", str(src_dir)],
               [sys.executable, "src/plots.py", "--per_seed_csv", "hasil_revisi/R1_6_per_seed_holdout.csv",
-               "--out_path", "hasil_revisi/Fig3_revised.png", "--bars_csv", "hasil_revisi/fig3_bars.csv"]):
+               "--out_path", "hasil_revisi/Fig3_revised_autogen.png", "--bars_csv", "hasil_revisi/fig3_bars.csv"]):
         log(" ".join(c))
         subprocess.run(c, check=True)
     _status("stats", True, data_source=str(src_dir), has_fixedk=(Path("data/fixedk_pred.csv").exists()))
