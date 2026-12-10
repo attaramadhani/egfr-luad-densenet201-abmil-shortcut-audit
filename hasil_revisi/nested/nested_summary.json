@@ -1,0 +1,15 @@
+{
+ "nested_foldwise_mean": 0.7593750000000001,
+ "nested_foldwise_sd": 0.05095123792248168,
+ "nested_pooled_auc": 0.7258333333333333,
+ "inner_best_mean": 0.8181002506265663,
+ "optimism_inner_minus_outer": 0.058725250626566194,
+ "n_distinct_selected_configs": 5,
+ "reduced_grid": false,
+ "use_existing_folds": true,
+ "lock_pooling": false,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "torch_version": "2.8.0+cu128",
+ "cuda_version": "12.8",
+ "cudnn_version": 91002
+}

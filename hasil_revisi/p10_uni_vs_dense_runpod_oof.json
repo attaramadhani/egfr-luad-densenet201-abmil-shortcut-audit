@@ -1,0 +1,67 @@
+{
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "n_dev": 160,
+  "per_seed": [
+    {
+      "seed": 42,
+      "AUROC_UNI": 0.7783333333333333,
+      "AUROC_Dense": 0.7941666666666667,
+      "delta": -0.015833333333333366,
+      "boot_CI": [
+        -0.10187499999999994,
+        0.0625052083333332
+      ],
+      "DeLong_p": 0.709323758436377,
+      "DeLong_p_Holm": 1.0
+    },
+    {
+      "seed": 43,
+      "AUROC_UNI": 0.7899999999999999,
+      "AUROC_Dense": 0.7552083333333334,
+      "delta": 0.034791666666666665,
+      "boot_CI": [
+        -0.07146354166666673,
+        0.13437500000000002
+      ],
+      "DeLong_p": 0.49979706078253205,
+      "DeLong_p_Holm": 1.0
+    },
+    {
+      "seed": 44,
+      "AUROC_UNI": 0.7797916666666667,
+      "AUROC_Dense": 0.7460416666666666,
+      "delta": 0.03374999999999995,
+      "boot_CI": [
+        -0.053963541666666774,
+        0.11541666666666661
+      ],
+      "DeLong_p": 0.4386503092101042,
+      "DeLong_p_Holm": 1.0
+    }
+  ],
+  "AUROC_of_averaged_pred_UNI": 0.7864583333333334,
+  "AUROC_of_averaged_pred_Dense": 0.7814583333333333,
+  "delta_averaged_pred": 0.0050000000000000044,
+  "delta_averaged_pred_CI": [
+    -0.08084374999999998,
+    0.08563541666666656
+  ],
+  "DeLong_p_averaged": 0.9076308158051071,
+  "mean_seed_AUROC_UNI": 0.7827083333333333,
+  "SD_UNI": 0.006356727625996777,
+  "mean_seed_AUROC_Dense": 0.7651388888888889,
+  "SD_Dense": 0.02555319660006323,
+  "mean_seed_delta": 0.017569444444444415,
+  "mean_seed_delta_CI": [
+    -0.06667187499999999,
+    0.09646701388888876
+  ],
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.8.0+cu128",
+  "cuda_version": "12.8",
+  "cudnn_version": 91002
+}

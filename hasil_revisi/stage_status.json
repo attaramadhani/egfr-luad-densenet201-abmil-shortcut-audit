@@ -1,7 +1,7 @@
 {
  "env": {
   "ok": true,
-  "time": "2026-12-09 22:32:29",
+  "time": "2026-12-10 12:39:46",
   "versions": {
    "python": "3.12.3",
    "torch": "2.8.0+cu128",
@@ -16,8 +16,8 @@
   "cuda": true,
   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
   "vram_gb": 94.972412109375,
-  "ram_gb": 1511.2162475585938,
-  "host": "754ad995b954",
+  "ram_gb": 1511.2742156982422,
+  "host": "6b1ac7aa3999",
   "deterministic_algorithms": true,
   "cublas_workspace": ":4096:8"
  },
@@ -63,7 +63,7 @@
  },
  "stats": {
   "ok": true,
-  "time": "2026-12-09 22:43:20",
+  "time": "2026-12-10 15:21:39",
   "data_source": "/workspace/egfr-luad-densenet201-abmil-shortcut-audit/results/colab_original",
   "has_fixedk": true
  },
@@ -71,5 +71,57 @@
   "ok": true,
   "time": "2026-12-09 22:45:33",
   "model": "/workspace/egfr-luad-densenet201-abmil-shortcut-audit/checkpoints/colab_original/final_model_7e86caa80d12.pt"
+ },
+ "p3_smoke": {
+  "ok": true,
+  "time": "2026-12-10 12:43:49",
+  "summary": {
+   "nested_foldwise_mean": 0.5625,
+   "nested_foldwise_sd": 0.05155986946151907,
+   "nested_pooled_auc": 0.53125,
+   "inner_best_mean": 0.5800000000000001,
+   "optimism_inner_minus_outer": 0.01750000000000007,
+   "n_distinct_selected_configs": 1,
+   "reduced_grid": false,
+   "use_existing_folds": true,
+   "lock_pooling": false,
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  }
+ },
+ "p3": {
+  "ok": true,
+  "time": "2026-12-10 15:13:04",
+  "summary": {
+   "nested_foldwise_mean": 0.7593750000000001,
+   "nested_foldwise_sd": 0.05095123792248168,
+   "nested_pooled_auc": 0.7258333333333333,
+   "inner_best_mean": 0.8181002506265663,
+   "optimism_inner_minus_outer": 0.058725250626566194,
+   "n_distinct_selected_configs": 5,
+   "reduced_grid": false,
+   "use_existing_folds": true,
+   "lock_pooling": false,
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  }
+ },
+ "export_uni": {
+  "ok": true,
+  "time": "2026-12-10 15:17:55",
+  "model_store": "/workspace/data/model_fold/deterministic",
+  "seeds": [
+   42,
+   43,
+   44
+  ],
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.8.0+cu128",
+  "cuda_version": "12.8",
+  "cudnn_version": 91002
  }
 }

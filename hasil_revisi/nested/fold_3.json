@@ -1,0 +1,583 @@
+{
+ "outer_fold": 3,
+ "env": {
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.8.0+cu128",
+  "cuda_version": "12.8",
+  "cudnn_version": 91002
+ },
+ "row": {
+  "outer_fold": 3,
+  "selected": "{\"hidden\": 256, \"attn\": 128, \"dropout\": 0.1, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+  "inner_best_auc": 0.7833458646616542,
+  "final_epochs": 29,
+  "outer_auc": 0.7864583333333334,
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.8.0+cu128",
+  "cuda_version": "12.8",
+  "cudnn_version": 91002
+ },
+ "preds": {
+  "TCGA-49-6742": 0.012371345423161983,
+  "TCGA-49-AARE": 0.027707476168870926,
+  "TCGA-49-AARO": 0.17009663581848145,
+  "TCGA-50-5044": 0.02741662785410881,
+  "TCGA-50-6591": 0.035752516239881516,
+  "TCGA-50-6673": 0.8016247749328613,
+  "TCGA-50-8459": 0.017852526158094406,
+  "TCGA-53-A4EZ": 0.043679386377334595,
+  "TCGA-55-6968": 0.19454126060009003,
+  "TCGA-64-1681": 0.431430459022522,
+  "TCGA-69-7765": 0.868295431137085,
+  "TCGA-73-4670": 0.10723594576120377,
+  "TCGA-73-A9RS": 0.009862472303211689,
+  "TCGA-78-7147": 0.05717526003718376,
+  "TCGA-78-7633": 0.06739513576030731,
+  "TCGA-78-8655": 0.05162064731121063,
+  "TCGA-86-8359": 0.22409433126449585,
+  "TCGA-86-A4JF": 0.02789643593132496,
+  "TCGA-95-7562": 0.04192999377846718,
+  "TCGA-95-8494": 0.07537034898996353,
+  "TCGA-97-7554": 0.030513104051351547,
+  "TCGA-97-7938": 0.07093492895364761,
+  "TCGA-97-8171": 0.6476675868034363,
+  "TCGA-97-8179": 0.03876795619726181,
+  "TCGA-97-A4LX": 0.23801656067371368,
+  "TCGA-J2-A4AG": 0.02309064008295536,
+  "TCGA-MP-A4SW": 0.04407593607902527,
+  "TCGA-MP-A4TH": 0.6084535717964172,
+  "TCGA-MP-A4TJ": 0.09165766090154648,
+  "TCGA-MP-A4TK": 0.027540141716599464,
+  "TCGA-NJ-A4YF": 0.04065734148025513,
+  "TCGA-NJ-A7XG": 0.34455162286758423
+ },
+ "history": [
+  {
+   "outer_fold": 3,
+   "step": "S1",
+   "auc": 0.6878446115288221,
+   "epochs": [
+    18,
+    17,
+    1,
+    20,
+    15
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 128, \"dropout\": 0.25, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"bce\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "S1",
+   "auc": 0.7550877192982456,
+   "epochs": [
+    23,
+    16,
+    1,
+    11,
+    13
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 128, \"dropout\": 0.25, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"cw_bce\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "S1",
+   "auc": 0.7597994987468673,
+   "epochs": [
+    43,
+    20,
+    29,
+    20,
+    18
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 128, \"dropout\": 0.25, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal1\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "S1",
+   "auc": 0.7695488721804511,
+   "epochs": [
+    41,
+    28,
+    29,
+    6,
+    18
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 128, \"dropout\": 0.25, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "S1",
+   "auc": 0.7277443609022556,
+   "epochs": [
+    25,
+    28,
+    1,
+    6,
+    18
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 128, \"dropout\": 0.25, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal5\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.677406015037594,
+   "epochs": [
+    11,
+    30,
+    22,
+    6,
+    31
+   ],
+   "cfg_json": "{\"hidden\": 128, \"attn\": 64, \"dropout\": 0.1, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.6652130325814537,
+   "epochs": [
+    12,
+    47,
+    2,
+    13,
+    8
+   ],
+   "cfg_json": "{\"hidden\": 128, \"attn\": 64, \"dropout\": 0.1, \"lr\": 5e-05, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.677907268170426,
+   "epochs": [
+    11,
+    43,
+    1,
+    6,
+    42
+   ],
+   "cfg_json": "{\"hidden\": 128, \"attn\": 64, \"dropout\": 0.25, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.6246115288220552,
+   "epochs": [
+    12,
+    20,
+    2,
+    13,
+    8
+   ],
+   "cfg_json": "{\"hidden\": 128, \"attn\": 64, \"dropout\": 0.25, \"lr\": 5e-05, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.7375313283208019,
+   "epochs": [
+    29,
+    37,
+    22,
+    6,
+    50
+   ],
+   "cfg_json": "{\"hidden\": 128, \"attn\": 64, \"dropout\": 0.5, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.6231077694235589,
+   "epochs": [
+    12,
+    20,
+    2,
+    13,
+    8
+   ],
+   "cfg_json": "{\"hidden\": 128, \"attn\": 64, \"dropout\": 0.5, \"lr\": 5e-05, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.7491102756892232,
+   "epochs": [
+    47,
+    28,
+    39,
+    6,
+    21
+   ],
+   "cfg_json": "{\"hidden\": 128, \"attn\": 128, \"dropout\": 0.1, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.6044235588972431,
+   "epochs": [
+    12,
+    2,
+    22,
+    6,
+    8
+   ],
+   "cfg_json": "{\"hidden\": 128, \"attn\": 128, \"dropout\": 0.1, \"lr\": 5e-05, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.6842606516290727,
+   "epochs": [
+    47,
+    2,
+    15,
+    6,
+    8
+   ],
+   "cfg_json": "{\"hidden\": 128, \"attn\": 128, \"dropout\": 0.25, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.6044235588972431,
+   "epochs": [
+    12,
+    2,
+    22,
+    6,
+    8
+   ],
+   "cfg_json": "{\"hidden\": 128, \"attn\": 128, \"dropout\": 0.25, \"lr\": 5e-05, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.7142105263157895,
+   "epochs": [
+    29,
+    39,
+    15,
+    6,
+    8
+   ],
+   "cfg_json": "{\"hidden\": 128, \"attn\": 128, \"dropout\": 0.5, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.6029197994987469,
+   "epochs": [
+    12,
+    2,
+    17,
+    6,
+    8
+   ],
+   "cfg_json": "{\"hidden\": 128, \"attn\": 128, \"dropout\": 0.5, \"lr\": 5e-05, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.7390852130325815,
+   "epochs": [
+    1,
+    24,
+    11,
+    1,
+    19
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 64, \"dropout\": 0.1, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.7296491228070174,
+   "epochs": [
+    1,
+    37,
+    2,
+    2,
+    28
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 64, \"dropout\": 0.1, \"lr\": 5e-05, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.7407518796992482,
+   "epochs": [
+    1,
+    27,
+    11,
+    1,
+    19
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 64, \"dropout\": 0.25, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.7281453634085213,
+   "epochs": [
+    1,
+    37,
+    2,
+    2,
+    28
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 64, \"dropout\": 0.25, \"lr\": 5e-05, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.7438471177944861,
+   "epochs": [
+    1,
+    27,
+    11,
+    1,
+    21
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 64, \"dropout\": 0.5, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.7312406015037594,
+   "epochs": [
+    1,
+    39,
+    2,
+    2,
+    28
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 64, \"dropout\": 0.5, \"lr\": 5e-05, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.7833458646616542,
+   "epochs": [
+    42,
+    24,
+    29,
+    32,
+    18
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 128, \"dropout\": 0.1, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.7235839598997493,
+   "epochs": [
+    29,
+    28,
+    1,
+    13,
+    32
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 128, \"dropout\": 0.1, \"lr\": 5e-05, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.7695488721804511,
+   "epochs": [
+    41,
+    28,
+    29,
+    6,
+    18
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 128, \"dropout\": 0.25, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.717406015037594,
+   "epochs": [
+    29,
+    28,
+    1,
+    13,
+    34
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 128, \"dropout\": 0.25, \"lr\": 5e-05, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.7636340852130326,
+   "epochs": [
+    45,
+    31,
+    31,
+    11,
+    19
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 128, \"dropout\": 0.5, \"lr\": 0.0001, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "tune",
+   "auc": 0.6820802005012532,
+   "epochs": [
+    12,
+    37,
+    1,
+    13,
+    39
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 128, \"dropout\": 0.5, \"lr\": 5e-05, \"pooling\": \"attention\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "S2",
+   "auc": 0.722593984962406,
+   "epochs": [
+    11,
+    8,
+    17,
+    4,
+    7
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 128, \"dropout\": 0.1, \"lr\": 0.0001, \"pooling\": \"max\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  },
+  {
+   "outer_fold": 3,
+   "step": "S2",
+   "auc": 0.6349624060150376,
+   "epochs": [
+    11,
+    2,
+    11,
+    17,
+    50
+   ],
+   "cfg_json": "{\"hidden\": 256, \"attn\": 128, \"dropout\": 0.1, \"lr\": 0.0001, \"pooling\": \"mean\", \"loss\": \"focal2\"}",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.8.0+cu128",
+   "cuda_version": "12.8",
+   "cudnn_version": 91002
+  }
+ ]
+}
