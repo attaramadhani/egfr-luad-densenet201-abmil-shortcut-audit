@@ -1,3 +1,4 @@
 outer_fold,selected,inner_best_auc,final_epochs,outer_auc,gpu_name,torch_version,cuda_version,cudnn_version
 0,"{""hidden"": 256, ""attn"": 128, ""dropout"": 0.5, ""lr"": 0.0001, ""pooling"": ""attention"", ""loss"": ""cw_bce""}",0.8474060150375939,24,0.671875,NVIDIA RTX PRO 6000 Blackwell Server Edition,2.8.0+cu128,12.8,91002
 1,"{""hidden"": 256, ""attn"": 128, ""dropout"": 0.25, ""lr"": 0.0001, ""pooling"": ""attention"", ""loss"": ""focal2""}",0.8681829573934838,26,0.765625,NVIDIA RTX PRO 6000 Blackwell Server Edition,2.8.0+cu128,12.8,91002
+2,"{""hidden"": 256, ""attn"": 128, ""dropout"": 0.25, ""lr"": 0.0001, ""pooling"": ""attention"", ""loss"": ""bce""}",0.748922305764411,17,0.7708333333333334,NVIDIA RTX PRO 6000 Blackwell Server Edition,2.8.0+cu128,12.8,91002
