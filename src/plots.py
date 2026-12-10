@@ -116,71 +116,80 @@ def plot_fig4_revised(
         ("bl_both", "Patch count\n+ site", False),
     ]
 
-    fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.4))
-    panels = [
-        (axes[0], dev_df, "Out-of-fold AUROC (95% CI)", "(a)"),
-        (axes[1], hold_df, "Hold-out AUROC (95% CI)", "(b)"),
-    ]
-    xs = np.arange(len(cols))
-    legend_handles = [
-        Patch(facecolor="#9e9e9e", edgecolor="black", linewidth=0.9, label="Proposed model"),
-        Patch(facecolor="white", edgecolor="black", linewidth=0.9, hatch="..", label="Shortcut baselines"),
-    ]
+    with plt.rc_context({"font.family": "serif", "font.serif": ["Times New Roman", "DejaVu Serif"]}):
+        fig, axes = plt.subplots(1, 2, figsize=(8.8, 4.0))
+        panels = [
+            (axes[0], dev_df, "Out-of-fold AUROC (95% CI)", "(a)"),
+            (axes[1], hold_df, "Hold-out AUROC (95% CI)", "(b)"),
+        ]
+        xs = np.arange(len(cols))
+        legend_handles = [
+            Patch(facecolor="#9a9a9a", edgecolor="black", linewidth=0.9, label="Proposed model"),
+            Patch(facecolor="white", edgecolor="black", linewidth=0.9, hatch="..", label="Shortcut baselines"),
+        ]
 
-    for ax, df, ylabel, tag in panels:
-        y = df["label"].values
-        for i, (col, _, is_model) in enumerate(cols):
-            s = df[col].values
-            val = float(auc(y, s))
-            lo, hi, _ = boot_ci(lambda yy, ss: auc(yy, ss), y, s, n=n_boot)
-            ax.bar(
-                i,
-                val,
-                width=0.58,
-                color="#9e9e9e" if is_model else "white",
-                edgecolor="black",
-                linewidth=0.9,
-                hatch=None if is_model else "..",
-                zorder=2,
-            )
-            ax.errorbar(
-                i,
-                val,
-                yerr=[[max(0.0, val - lo)], [max(0.0, hi - val)]],
-                fmt="none",
-                ecolor="black",
-                capsize=3.5,
-                elinewidth=1.0,
-                zorder=3,
-            )
-            ax.text(
-                i + 0.05,
-                val + 0.015,
-                f"{val:.3f}",
-                ha="left",
-                va="bottom",
+        for ax, df, ylabel, tag in panels:
+            y = df["label"].values
+            for i, (col, _, is_model) in enumerate(cols):
+                s = df[col].values
+                val = float(auc(y, s))
+                lo, hi, _ = boot_ci(lambda yy, ss: auc(yy, ss), y, s, n=n_boot)
+                ax.bar(
+                    i,
+                    val,
+                    width=0.56,
+                    color="#9a9a9a" if is_model else "white",
+                    edgecolor="black",
+                    linewidth=0.9,
+                    hatch=None if is_model else "..",
+                    zorder=2,
+                )
+                ax.errorbar(
+                    i,
+                    val,
+                    yerr=[[max(0.0, val - lo)], [max(0.0, hi - val)]],
+                    fmt="none",
+                    ecolor="black",
+                    capsize=3.5,
+                    elinewidth=1.0,
+                    zorder=3,
+                )
+                ax.text(
+                    i + 0.05,
+                    val + 0.015,
+                    f"{val:.3f}",
+                    ha="left",
+                    va="bottom",
+                    fontsize=8.5,
+                    bbox=dict(facecolor="white", edgecolor="none", pad=0.6, alpha=0.90),
+                    zorder=4,
+                )
+
+            ax.yaxis.grid(True, linestyle=":", color="#cccccc", linewidth=0.6, zorder=0)
+            ax.set_axisbelow(True)
+            ax.axhline(0.5, color="black", linestyle=(0, (5, 5)), linewidth=0.9, zorder=1)
+            ax.set_xticks(xs)
+            ax.set_xticklabels([c[1] for c in cols], fontsize=8.5)
+            ax.set_yticks(np.linspace(0.0, 1.0, 11))
+            ax.set_ylim(0.0, 1.12)
+            ax.set_ylabel(ylabel, fontsize=9.5)
+            ax.set_xlabel(tag, fontsize=10, labelpad=6)
+            ax.legend(
+                handles=legend_handles,
+                loc="upper center",
+                ncol=2,
+                frameon=True,
+                facecolor="white",
+                edgecolor="#aaaaaa",
                 fontsize=8.5,
-                bbox=dict(facecolor="white", edgecolor="none", pad=0.8, alpha=0.88),
-                zorder=4,
             )
 
-        ax.axhline(0.5, color="gray", linestyle="--", linewidth=0.9, zorder=1)
-        ax.set_xticks(xs)
-        ax.set_xticklabels([c[1] for c in cols], fontsize=8.5)
-        ax.set_yticks(np.linspace(0.0, 1.0, 11))
-        ax.set_ylim(0.0, 1.09)
-        ax.set_ylabel(ylabel, fontsize=9.5)
-        ax.set_xlabel(tag, fontsize=10, labelpad=6)
-        ax.legend(handles=legend_handles, loc="upper center", ncol=2, frameon=True, edgecolor="#888888", fontsize=8.5)
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-
-    plt.tight_layout()
-    out = Path(out_path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    plt.savefig(out, dpi=300)
-    plt.close(fig)
-    return out
+        plt.tight_layout()
+        out = Path(out_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        plt.savefig(out, dpi=300)
+        plt.close(fig)
+        return out
 
 
 def main():

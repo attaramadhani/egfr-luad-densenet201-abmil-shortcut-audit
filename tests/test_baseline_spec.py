@@ -55,6 +55,20 @@ class TestBaselineAndMatching(unittest.TestCase):
             self.assertTrue(np.all(np.isfinite(probs)))
             self.assertTrue(np.all((probs >= 0.0) & (probs <= 1.0)))
 
+    def test_fit_baseline_identical_sites_tie_at_12_decimals(self):
+        # Two TSS sites with identical counts and mutant counts must tie identically (12 decimals).
+        tr = pd.DataFrame(
+            {
+                "tss": ["A1"] * 13 + ["B2"] * 13 + ["C3"] * 10,
+                "label": [1, 1] + [0] * 11 + [1, 1] + [0] * 11 + [1] * 4 + [0] * 6,
+                "K": [10000] * 36,
+            }
+        )
+        te = pd.DataFrame({"tss": ["A1", "B2", "C3"], "label": [1, 0, 0], "K": [10000, 10000, 10000]})
+        probs, _ = fit_baseline(tr, te, "site", spec=BaselineSpec())
+        self.assertEqual(probs[0], probs[1])
+        self.assertAlmostEqual(probs[0], round(float(probs[0]), 12), places=15)
+
     def test_greedy_match_orders_and_set_id(self):
         pat = self._make_patients()
         dev = pat[pat.split == "dev"].copy()

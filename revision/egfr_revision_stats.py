@@ -250,7 +250,8 @@ def fit_baseline(train, test, kind, spec=BaselineSpec()):
         kw["l1_ratio"] = 0.0
     m = LogisticRegression(**kw)
     m.fit(Xtr, train["label"].values)
-    return m.predict_proba(Xte)[:, 1], m.decision_function(Xte)
+    p = np.round(m.predict_proba(Xte)[:, 1], 12)
+    return p, m.decision_function(Xte)
 
 
 def r13_baselines(pat):
