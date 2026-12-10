@@ -14,16 +14,36 @@ The pipeline predicts *EGFR* mutation status (Mutant vs Wild-Type) from H&E whol
 |---|---|---|
 | **R1.1** Nested CV (selection-free inner S1 → tuning → S2 + outer evaluation) | [`revision/egfr_revision_training.py`](revision/egfr_revision_training.py):: `nested_cv` + [`revision/hooks.py`](revision/hooks.py) | `hasil_revisi/nested/nested_summary.json`, `nested_outer.csv`, `nested_history.csv`, `nested_oof_pred.csv` |
 | **R1.2** Reproducible preprocessing, model, and training parameters + software versions | [`config.yaml`](config.yaml), [`src/io_utils.py`](src/io_utils.py):: `write_software_versions` | `config.yaml`, `hasil_revisi/software_versions.json` |
-| **R1.3** Site × class table, in-fold shortcut baselines, paired CI, within-mixed-site AUROC | [`revision/egfr_revision_stats.py`](revision/egfr_revision_stats.py):: `site_table`, `r13_baselines`, `within_mixed_site` | `hasil_revisi/R1_3_site_by_class.csv`, `R1_3_unseen_sites.csv`, `R1_3_within_mixed_site.csv`, `results/baselines_pred.csv`, `hasil_revisi/ringkasan.txt` |
+| **R1.3** Site × class table, in-fold shortcut baselines (12-dec tie-safe), paired CI, within-mixed-site AUROC, **Fig. 4** | [`revision/egfr_revision_stats.py`](revision/egfr_revision_stats.py):: `site_table`, `r13_baselines`, `within_mixed_site`; [`src/plots.py`](src/plots.py):: `plot_fig4_revised` | `hasil_revisi/R1_3_site_by_class.csv`, `R1_3_unseen_sites.csv`, `R1_3_within_mixed_site.csv`, `results/colab_original/baselines_pred.csv`, `hasil_revisi/Fig4_revised.png`, `hasil_revisi/ringkasan.txt` |
 | **R1.4** Adjusted OOF logistic regression (logit score + log10 K + site logit) & diagnostics | [`revision/egfr_revision_stats.py`](revision/egfr_revision_stats.py):: `r14_adjusted` | `hasil_revisi/R1_4_adjusted_regression.csv`, `hasil_revisi/ringkasan.txt` |
-| **R1.5** Greedy matching (`1:1`, `1:2`) + balance + matched-set paired CI; Fixed-$K$ ($K=2000$) MC vs seed variance | [`revision/egfr_revision_stats.py`](revision/egfr_revision_stats.py):: `r15_matching`, `r15_fixedk_variance`, `r15_explain_oof_drop`; [`revision/egfr_revision_training.py`](revision/egfr_revision_training.py):: `fixed_k_inference` | `hasil_revisi/R1_5_matching.csv`, `results/matching_sets.csv`, `hasil_revisi/R1_5_fixedk_variance.csv`, `R1_5_fixedk_per_run.csv`, `R1_5_fixedk_shift.csv` |
+| **R1.5** Greedy matching (`1:1`, `1:2`) + balance + matched-set paired CI + Table 5 stratified CIs; Fixed-$K$ ($K=2000$) MC vs seed variance | [`revision/egfr_revision_stats.py`](revision/egfr_revision_stats.py):: `r15_matching`, `r15_fixedk_variance`, `r15_explain_oof_drop`; [`revision/egfr_revision_training.py`](revision/egfr_revision_training.py):: `fixed_k_inference` | `hasil_revisi/R1_5_matching.csv`, `hasil_revisi/R1_5_table5_stratified_ci.csv`, `hasil_revisi/matching_sets.csv`, `hasil_revisi/R1_5_fixedk_variance.csv`, `R1_5_fixedk_per_run.csv`, `R1_5_fixedk_shift.csv`, `results/fixedk_pred.csv`, `results/fullbag_oof_seeds.csv` |
 | **R1.6** Five-seed hold-out AUROC (seeds 42–46) & **Fig. 3** (mean, min–max whiskers, per-seed points) | [`revision/egfr_revision_stats.py`](revision/egfr_revision_stats.py), [`src/plots.py`](src/plots.py) | `hasil_revisi/R1_6_per_seed_holdout.csv`, `hasil_revisi/Fig3_revised.png` |
 | **R1.7** Two-sided AUROC tests (DeLong, exact Mann–Whitney, two-sided permutation $B=20{,}000$, stratified bootstrap CI) | [`src/evaluate.py`](src/evaluate.py):: `perm_test_auc`, `boot_ci`; [`revision/egfr_revision_stats.py`](revision/egfr_revision_stats.py):: `r17_tests` | `hasil_revisi/R1_7_tests.json` |
-| **R1.8** Full public repository artifacts (manifests, 30-config CV table, predictions, checkpoints) | [`src/train.py`](src/train.py):: `export_revision_artifacts` | `manifests/{cases,labels,exclusions,patients}.csv`, `results/{cv_30configs_per_fold,oof_pred,holdout_pred,baselines_pred,matching_sets,uni_oof_pred}.csv`, `checkpoints/abmil_*.pt` |
+| **R1.8** Full public repository artifacts (manifests, 30-config CV table, predictions, checkpoints) | [`src/train.py`](src/train.py):: `export_revision_artifacts` | `manifests/{cases,labels,exclusions,patients}.csv`, `results/colab_original/{cv_30configs_per_fold,oof_pred,holdout_pred,baselines_pred,matching_sets,fixedk_colab_mean_pred}.csv`, `results/{dense_runpod_oof_pred,uni_oof_pred}.csv`, `checkpoints/{colab_original,runpod_det}/*.pt` |
 | **R2.3** Case-selection sensitivity (WT trimming + optional random WT cohort) | [`revision/egfr_revision_stats.py`](revision/egfr_revision_stats.py):: `r23_trimming`; [`revision/egfr_revision_training.py`](revision/egfr_revision_training.py):: `random_wt_cohort` | `hasil_revisi/R2_3_trimming.csv` |
 | **R2.4** Reproducible EGFR labels & variant classes from cBioPortal + GDC exclusion audit | [`src/labels.py`](src/labels.py) | `manifests/labels.csv`, `manifests/exclusions.csv`, `manifests/cases.csv`, `manifests/labels_metadata.json` |
-| **R2.5** Paired UNI vs DenseNet201 comparison (5 seeds hold-out + identical 5-fold OOF) | [`revision/egfr_revision_stats.py`](revision/egfr_revision_stats.py):: `r25_backbones`; [`notebooks/02_revisi_ijies.ipynb`](notebooks/02_revisi_ijies.ipynb) | `hasil_revisi/R2_5_backbone_per_seed.csv`, `results/uni_oof_pred.csv` |
+| **R2.5** Paired UNI vs DenseNet201 comparison (5 seeds hold-out + identical 5-fold OOF seeds 42–44) | [`revision/egfr_revision_stats.py`](revision/egfr_revision_stats.py):: `r25_backbones`; [`scripts/run_stage.py`](scripts/run_stage.py):: `stage_export_uni` | `hasil_revisi/R2_5_backbone_per_seed.csv`, `hasil_revisi/R2_5_oof_backbone_per_seed.csv`, `hasil_revisi/p10_uni_vs_dense_runpod_oof.json`, `results/uni_oof_pred.csv`, `results/runpod_uni_det/holdout_pred.csv` |
 | **R2.6** Controlled high-attention patch removal vs random patch removal (no retraining) | [`src/abmil.py`](src/abmil.py):: `MILNet(mask=...)`; [`revision/egfr_revision_training.py`](revision/egfr_revision_training.py):: `region_removal` | `hasil_revisi/region_removal/summary.csv`, `hasil_revisi/region_removal/per_slide.csv` |
+
+## Completed Revision Results Summary (`NVIDIA RTX PRO 6000 Blackwell`)
+
+All deterministic GPU experiments (`P5`, `P11`, `P3`, `P10`) ran on a single GPU type (**NVIDIA RTX PRO 6000 Blackwell Server Edition**, `Python 3.12.3`, `PyTorch 2.8.0+cu128`, `CUDA 12.8`, `cuDNN 91002`, `scikit-learn 1.10.0`) with deterministic algorithms enabled:
+
+- **Determinism Check (`det_check`, seed 42, 21 epochs):** Hold-out AUROC run1 = `0.7033`, run2 = `0.7033`, `max_weight_diff = 0.0`, `max_pred_diff = 0.0`.
+- **P4 / Baselines (`9aaf512` & `c017032`):** OOF `dense_s42 = 0.774` vs `bl_site = 0.579` (`+0.196`, CI `+0.068` to `+0.326`), `bl_count = 0.689`, `bl_both = 0.686`; Hold-out `dense_s42 = 0.713` vs `bl_site = 0.715` (`-0.002`, CI `-0.263` to `+0.270`), `bl_count = 0.677`, `bl_both = 0.647`.
+- **P5 Fixed-$K$ ($K = 2{,}000$, seeds 42–44 × 5 runs):**
+  - Dev (OOF): `mean_AUROC = 0.709`, `SD_MonteCarlo = 0.020`, `SD_seed = 0.000` (not separable from zero). Full-bag → fixed-$K$ OOF (same deterministic fold models): `0.7815 → 0.7442` (`Spearman = 0.914`).
+  - Hold-out: `mean_AUROC = 0.706`, `SD_MonteCarlo = 0.052`, `SD_seed = 0.024`.
+- **P11 Controlled Region Removal (`final_model_7e86caa80d12.pt`, 40 hold-out slides, `auc_base = 0.713`):**
+  - `0.1%`: median $|\Delta p|$ top = `0.246` vs random = `5.05e-06` (`Wilcoxon p = 1.82e-12`), `12/40` flips vs `0`, `auc_top_removed = 0.737`.
+  - `1%`: median $|\Delta p|$ top = `0.429` vs random = `5.24e-05` (`Wilcoxon p = 1.82e-12`), `18/40` flips vs `0`, `auc_top_removed = 0.737`.
+  - `5%`: median $|\Delta p|$ top = `0.447` vs random = `3.78e-04` (`Wilcoxon p = 3.64e-12`), `19/40` flips vs `0`, `auc_top_removed = 0.713`.
+- **P3 Full Nested CV (31 configs × 5 inner folds × 5 outer folds):**
+  - Outer fold AUROCs: `[0.6719, 0.7656, 0.7708, 0.7865, 0.8021]`.
+  - Fold-wise Mean ± SD: **`0.7594 ± 0.0510`**; Pooled OOF AUROC: **`0.7258`**; Inner best mean: **`0.8181`**; Optimism (`inner − outer`): **`+0.0587`**; Distinct selected configs: **`5`** (all selected `attention` pooling).
+- **P10 UNI vs DenseNet201 OOF (RunPod deterministic, same 160 OOF cases, seeds 42–44):**
+  - Per-seed AUROC (UNI vs DenseNet): seed 42 `0.778 vs 0.794` (`p = 0.709`); seed 43 `0.790 vs 0.755` (`p = 0.500`); seed 44 `0.780 vs 0.746` (`p = 0.439`).
+  - 3-seed averaged prediction AUROC: UNI **`0.786`** vs DenseNet **`0.781`** (`delta = +0.005`, `95% CI -0.081` to `+0.086`, paired DeLong `p = 0.908`); mean per-seed AUROC: UNI `0.783 ± 0.006` vs DenseNet `0.765 ± 0.026`.
 
 ## Repository Structure
 
@@ -38,7 +58,7 @@ src/
   train.py                   # Exp / ExpUNI experiment engine and P1 artifact exporter
   evaluate.py                # DeLong, Clopper-Pearson, stratified bootstrap CI, two-sided permutation test
   labels.py                  # cBioPortal + GDC API manifest generator (labels, exclusions, cases)
-  plots.py                   # Fig3_revised.png (300 dpi, min-max whiskers + per-seed scatter)
+  plots.py                   # Fig3_revised.png & Fig4_revised.png (300 dpi)
 revision/
   egfr_revision_stats.py     # CPU statistical audit script (R1.3–R1.7, R2.3, R2.5)
   egfr_revision_training.py  # GPU revision experiments (nested_cv with resume, region_removal, fixed_k)
@@ -67,26 +87,23 @@ python -m unittest discover -s tests -v
 python src/labels.py --cohort_csv manifests/patients.csv --out_dir manifests
 ```
 
-### 2. RunPod (A100 SXM 80 GB) — semua eksperimen GPU
+### 2. RunPod (Single-GPU Deterministic Block Execution)
 
-Data yang dibutuhkan hanya fitur `.pt` dan cache hasil lama (±70 GB). ZIP patch tidak disalin: katalog
-dibaca dari `zip_index.csv` (mode "fitur saja", lihat `scripts/make_zip_index.py`).
+Data yang dibutuhkan hanya fitur `.pt` dan cache hasil lama (±70 GB). ZIP patch tidak disalin: katalog dibaca dari `zip_index.csv` (mode "fitur saja", lihat `scripts/make_zip_index.py`). Eksperimen deterministik (`det_check`, `p5`, `p3`, `export_uni`) dijalankan pada satu tipe GPU yang sama (**NVIDIA RTX PRO 6000 Blackwell Server Edition**):
 
 ```bash
 bash scripts/runpod_setup.sh                 # clone, pip install, rclone, pytest
 rclone config                                # buat remote "gdrive" (login akun Drive)
 bash scripts/runpod_sync_data.sh             # Drive -> /workspace/data  (atau --from-source)
 python scripts/run_stage.py --stage env
-python scripts/run_stage.py --stage gate     # WAJIB lulus: hold-out 0,713, OOF 0,774, 525.058 parameter, tanpa ties
-python scripts/run_stage.py --stage export_dense
-python scripts/run_stage.py --stage export_uni
+python scripts/run_stage.py --stage det_check
 python scripts/run_stage.py --stage p5
-cp revision/fig3_bars_TEMPLATE.csv hasil_revisi/fig3_bars.csv   # isi & verifikasi dari Fig. 3 naskah lama
 python scripts/run_stage.py --stage stats
 python scripts/run_stage.py --stage p11
 python scripts/run_stage.py --stage p3_smoke
-nohup python scripts/run_stage.py --stage p3 > hasil_revisi/logs/p3.out 2>&1 &   # ±10 jam, auto-resume
-bash scripts/runpod_backup_results.sh        # cadangkan ke Drive sebelum pod dihapus
+python scripts/run_stage.py --stage p3       # full 31 configs, ~2.5 hrs on RTX PRO 6000
+python scripts/run_stage.py --stage export_uni
+python scripts/run_stage.py --stage stats
 ```
 
 Status tiap tahap: `hasil_revisi/stage_status.json`. Notebook `notebooks/01_*.ipynb` dan `02_*.ipynb` memanggil tahap yang sama.
