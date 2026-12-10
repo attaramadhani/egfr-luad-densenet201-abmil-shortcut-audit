@@ -10,7 +10,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.plots import plot_fig3_revised
+from src.plots import plot_fig3_revised, plot_fig4_revised
 
 
 class TestPlots(unittest.TestCase):
@@ -42,6 +42,25 @@ class TestPlots(unittest.TestCase):
             res2 = plot_fig3_revised(csv_path, out_nested, nested_cv_auc=0.695, bars_csv=bars)
             self.assertTrue(res2.exists())
             self.assertGreater(res2.stat().st_size, 10000)
+
+    def test_plot_fig4_revised_renders_png(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dev_csv = Path(tmp) / "dev.csv"
+            ho_csv = Path(tmp) / "hold.csv"
+            out_png = Path(tmp) / "Fig4_revised.png"
+            pd.DataFrame(
+                {
+                    "label": [1, 0, 1, 0, 1, 0, 1, 0],
+                    "dense_s42": [0.8, 0.2, 0.7, 0.3, 0.9, 0.4, 0.6, 0.1],
+                    "bl_count": [0.7, 0.3, 0.6, 0.4, 0.8, 0.5, 0.5, 0.2],
+                    "bl_site": [0.6, 0.4, 0.5, 0.5, 0.7, 0.6, 0.4, 0.3],
+                    "bl_both": [0.7, 0.3, 0.6, 0.4, 0.7, 0.4, 0.6, 0.2],
+                }
+            ).to_csv(dev_csv, index=False)
+            pd.read_csv(dev_csv).to_csv(ho_csv, index=False)
+            res = plot_fig4_revised(dev_csv, ho_csv, out_png, n_boot=50)
+            self.assertTrue(res.exists())
+            self.assertGreater(res.stat().st_size, 10000)
 
 
 if __name__ == "__main__":
