@@ -4,6 +4,14 @@ Code, manifests, configuration, and revision audit scripts for the manuscript *"
 
 Repository: <https://github.com/attaramadhani/egfr-luad-densenet201-abmil-shortcut-audit>
 
+## Authors & Affiliations
+
+- **Wahyudi Setiawan** (Corresponding author: `wsetiawan@trunojoyo.ac.id`, ORCID: [0000-0003-0068-1443](https://orcid.org/0000-0003-0068-1443)) — *Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia*
+- **Attala Alif Ramadhani Tri Hida** (ORCID: [0009-0009-3006-5482](https://orcid.org/0009-0009-3006-5482)) — *Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia*
+- **Natasya Haidar Romadhoni** — *Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia*
+- **Muhammad Fajri Alfaini** — *Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia*
+- **Deka Miftalia Anugrah Putri** — *Laboratorium Histologi–Patologi Anatomi, Faculty of Medicine, Universitas Negeri Malang, Indonesia*
+
 ## Overview
 
 The pipeline predicts *EGFR* mutation status (Mutant vs Wild-Type) from H&E whole-slide images (WSIs) of TCGA-LUAD using a **frozen ImageNet DenseNet201** patch encoder (`1,920`-d, fp16) and an **Attention-Based Multiple Instance Learning (ABMIL)** head (`525,058` trainable parameters). Rather than claiming state-of-the-art accuracy, this repository focuses on **leakage-controlled evaluation** and **shortcut auditing** against tissue source site (TSS) and patch count ($K$), alongside a paired pathology foundation model comparator (**UNI**, `1,024`-d).

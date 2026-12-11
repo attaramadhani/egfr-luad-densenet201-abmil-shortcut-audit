@@ -1,27 +1,30 @@
 {
   "title": "Shortcut-Audited EGFR Mutation Prediction from Lung Adenocarcinoma Slides Using Frozen DenseNet201",
+  "version": "1.1.0",
   "upload_type": "software",
-  "description": "<p>Leakage-controlled and shortcut-audited pipeline for predicting EGFR mutation status (Mutant vs Wild-Type) from H&amp;E whole-slide images of TCGA-LUAD using a frozen ImageNet DenseNet201 patch encoder and Attention-Based Multiple Instance Learning (ABMIL), plus UNI comparator, nested cross-validation, shortcut baselines, matched/fixed-K controls, and controlled region removal.</p>",
+  "description": "Leakage-controlled and shortcut-audited replication package (v1.1.0) for the IJIES 20267960 manuscript \"Shortcut-Audited EGFR Mutation Prediction from Lung Adenocarcinoma Slides Using Frozen DenseNet201\". Includes full patient-level splits and manifests (cBioPortal MC3 EGFR labels/variants, GDC 40x exclusion audit, Macenko reference matrices), 30-config CV table, in-fold 12-decimal tie-safe shortcut baselines, ascending_K matched/fixed-K controls, full 31-config nested 5-fold CV, paired UNI vs DenseNet201 OOF and hold-out comparisons, controlled high-attention region removal, deterministic RunPod RTX PRO 6000 ABMIL checkpoints, and publication figures.",
   "creators": [
     {
       "name": "Setiawan, Wahyudi",
-      "affiliation": "Department of Information Systems, Faculty of Engineering, Universitas Trunojoyo Madura"
+      "affiliation": "Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia",
+      "orcid": "0000-0003-0068-1443"
+    },
+    {
+      "name": "Tri Hida, Attala Alif Ramadhani",
+      "affiliation": "Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia",
+      "orcid": "0009-0009-3006-5482"
     },
     {
       "name": "Romadhoni, Natasya Haidar",
-      "affiliation": "Universitas Trunojoyo Madura"
+      "affiliation": "Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia"
     },
     {
       "name": "Alfaini, Muhammad Fajri",
-      "affiliation": "Universitas Trunojoyo Madura"
+      "affiliation": "Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia"
     },
     {
       "name": "Putri, Deka Miftalia Anugrah",
-      "affiliation": "Universitas Trunojoyo Madura"
-    },
-    {
-      "name": "Ramadhani, Attala Alif",
-      "affiliation": "Universitas Trunojoyo Madura"
+      "affiliation": "Laboratorium Histologi–Patologi Anatomi, Faculty of Medicine, Universitas Negeri Malang, Indonesia"
     }
   ],
   "license": "MIT",
@@ -35,6 +38,7 @@
     "TCGA-LUAD",
     "DenseNet201",
     "ABMIL",
-    "shortcut learning"
+    "shortcut learning",
+    "IJIES"
   ]
 }

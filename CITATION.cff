@@ -3,26 +3,29 @@ message: "If you use this software or the revision audit scripts, please cite it
 title: "Shortcut-Audited EGFR Mutation Prediction from Lung Adenocarcinoma Slides Using Frozen DenseNet201"
 type: software
 version: "1.1.0"
-date-released: "2026-12-09"
+date-released: "2026-12-11"
 license: MIT
+url: "https://github.com/attaramadhani/egfr-luad-densenet201-abmil-shortcut-audit"
 repository-code: "https://github.com/attaramadhani/egfr-luad-densenet201-abmil-shortcut-audit"
 authors:
   - family-names: "Setiawan"
     given-names: "Wahyudi"
-    affiliation: "Department of Information Systems, Faculty of Engineering, Universitas Trunojoyo Madura"
+    orcid: "https://orcid.org/0000-0003-0068-1443"
+    affiliation: "Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia"
     email: "wsetiawan@trunojoyo.ac.id"
+  - family-names: "Tri Hida"
+    given-names: "Attala Alif Ramadhani"
+    orcid: "https://orcid.org/0009-0009-3006-5482"
+    affiliation: "Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia"
   - family-names: "Romadhoni"
     given-names: "Natasya Haidar"
-    affiliation: "Universitas Trunojoyo Madura"
+    affiliation: "Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia"
   - family-names: "Alfaini"
     given-names: "Muhammad Fajri"
-    affiliation: "Universitas Trunojoyo Madura"
+    affiliation: "Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia"
   - family-names: "Putri"
     given-names: "Deka Miftalia Anugrah"
-    affiliation: "Universitas Trunojoyo Madura"
-  - family-names: "Ramadhani"
-    given-names: "Attala Alif"
-    affiliation: "Universitas Trunojoyo Madura"
+    affiliation: "Laboratorium Histologi–Patologi Anatomi, Faculty of Medicine, Universitas Negeri Malang, Indonesia"
 keywords:
   - computational pathology
   - whole slide image
