@@ -8,8 +8,8 @@ Repository: <https://github.com/attaramadhani/egfr-luad-densenet201-abmil-shortc
 
 - **Wahyudi Setiawan** (Corresponding author: `wsetiawan@trunojoyo.ac.id`, ORCID: [0000-0003-0068-1443](https://orcid.org/0000-0003-0068-1443)) — *Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia*
 - **Attala Alif Ramadhani Tri Hida** (ORCID: [0009-0009-3006-5482](https://orcid.org/0009-0009-3006-5482)) — *Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia*
-- **Natasya Haidar Romadhoni** — *Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia*
-- **Muhammad Fajri Alfaini** — *Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia*
+- **Natasya Haidar Romadhoni** (ORCID: [0009-0001-7852-0925](https://orcid.org/0009-0001-7852-0925)) — *Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia*
+- **Muhammad Fajri Alfaini** (ORCID: [0009-0000-4390-3865](https://orcid.org/0009-0000-4390-3865)) — *Department of Information Systems, Universitas Trunojoyo Madura, Bangkalan, Indonesia*
 - **Deka Miftalia Anugrah Putri** — *Laboratorium Histologi–Patologi Anatomi, Faculty of Medicine, Universitas Negeri Malang, Indonesia*
 
 ## Overview
