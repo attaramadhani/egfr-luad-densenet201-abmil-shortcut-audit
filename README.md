@@ -4,7 +4,7 @@ Code, manifests, configuration, and revision audit scripts for the manuscript *"
 
 Repository: <https://github.com/attaramadhani/egfr-luad-densenet201-abmil-shortcut-audit>  
 Zenodo Concept DOI (latest version): <https://doi.org/10.5281/zenodo.25075239>  
-Published Release Archive: **v1.1.0** — <https://doi.org/10.5281/zenodo.25075240> *(**v1.1.1** prepared on `main`, awaiting GitHub release publication for new version DOI)*
+Latest Published Release: **v1.1.1** — <https://doi.org/10.5281/zenodo.25448026> *(previous release **v1.1.0**: <https://doi.org/10.5281/zenodo.25075240>)*
 
 ## Authors & Affiliations
 
@@ -165,7 +165,7 @@ Status tiap tahap: `hasil_revisi/stage_status.json`. Notebook `notebooks/01_*.ip
 ## Releases
 
 - **v1.1.0** (`2026-12-11`, DOI: [`10.5281/zenodo.25075240`](https://doi.org/10.5281/zenodo.25075240)): Complete P1–P11 revision replication package (31-evaluation nested CV, shortcut baselines, fixed-K controls, region removal, paired UNI vs DenseNet201 OOF/hold-out, publication figures, and metadata).
-- **v1.1.1** (`2026-12-20`, prepared on `main`): Adds second-round revision verification logs (`C1` site-preserved CV, `C3` repeated 5×5 CV + patient-level `C3_repeated_cv_folds.csv`, `C10` inference benchmark, `cv_results_7e86caa80d12.json`, `efisiensi_komputasi_7e86caa80d12.csv`, `timings_extraction_all_amp16.csv`, sanitized `macenko_summary.csv`, and sanitized `notebooks/00_colab_original_EGFR_DenseNet201_ABMIL.ipynb`).
+- **v1.1.1** (`2026-12-20`, DOI: [`10.5281/zenodo.25448026`](https://doi.org/10.5281/zenodo.25448026), tag `v1.1.1` at `8b60ef3`): Adds second-round revision verification logs (`C1` site-preserved CV, `C3` repeated 5×5 CV + patient-level `C3_repeated_cv_folds.csv`, `C10` inference benchmark, `cv_results_7e86caa80d12.json`, `efisiensi_komputasi_7e86caa80d12.csv`, `timings_extraction_all_amp16.csv`, sanitized `macenko_summary.csv`, and sanitized `notebooks/00_colab_original_EGFR_DenseNet201_ABMIL.ipynb`).
 
 ## Citation
 
