@@ -1,0 +1,13 @@
+Komponen,Nilai
+"Parameter DenseNet201 (backbone, dibekukan)","18,092,928"
+Parameter ABMIL (dilatih),"525,058"
+FLOPs DenseNet201 per patch 224×224 (2×MAC),8.58 GFLOPs
+FLOPs ABMIL per patch (bag 1.000),1.05 MFLOPs
+"Throughput DenseNet201, NVIDIA A100-SXM4-80GB, fp16, batch 128 (tanpa I/O)","2,852 patch/s"
+"Estimasi komputasi GPU ekstraksi untuk 1 WSI rata-rata (K = 57,896) pada NVIDIA A100-SXM4-80GB",20.3 s
+"Inferensi ABMIL 1 WSI (K = 57,850) pada NVIDIA A100-SXM4-80GB",4.3 ms
+Ekstraksi aktual per WSI dari log (komputasi GPU) — GPU ekstraksi: Tesla T4,176.6 s
+  + menunggu data (baca zip Drive + decode),83.6 s
+  + simpan checkpoint ke Drive,9.6 s
+"Inferensi end-to-end 1 WSI rata-rata (log aktual: GPU + tunggu data + ABMIL, tanpa simpan)",260.2 s ≈ 4.3 menit
+  hanya komputasi GPU (tanpa I/O),176.6 s ≈ 2.9 menit

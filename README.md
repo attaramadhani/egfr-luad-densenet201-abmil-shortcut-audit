@@ -53,6 +53,26 @@ All deterministic GPU experiments (`P5`, `P11`, `P3`, `P10`) ran on a single GPU
   - Per-seed AUROC (UNI vs DenseNet): seed 42 `0.778 vs 0.794` (`p = 0.709`); seed 43 `0.790 vs 0.755` (`p = 0.500`); seed 44 `0.780 vs 0.746` (`p = 0.439`).
   - 3-seed averaged prediction AUROC: UNI **`0.786`** vs DenseNet **`0.781`** (`delta = +0.005`, `95% CI -0.081` to `+0.086`, paired DeLong `p = 0.908`); mean per-seed AUROC: UNI `0.783 ± 0.006` vs DenseNet `0.765 ± 0.026`.
 
+## Additional artifacts for the second-round revision (v1.1.1)
+
+| Manuscript result | File |
+|---|---|
+| Repeated 5×5 CV, early stopping vs 21 epochs (Section 3.2, Fig. 2) | `results/colab_original/revisi1/C3_repeated_cv_7e86caa80d12.json`, `C3_repeated_cv_per_fold_7e86caa80d12.csv` |
+| Patients per repeated-CV fold | `results/colab_original/revisi1/C3_repeated_cv_folds.csv` |
+| Site-preserved CV (Section 3.2, Fig. 2) | `results/colab_original/revisi1/C1_site_preserved_cv_7e86caa80d12.json`, `.csv` |
+| Selection-training times (`fold_time_s`, Section 3.4) | `results/colab_original/cv_results_7e86caa80d12.json` |
+| Final-model, hold-out and preprocessing times (Section 3.4) | `results/colab_original/timing/efisiensi_komputasi_7e86caa80d12.csv` |
+| Feature-extraction times per WSI (Section 3.4) | `results/colab_original/timing/timings_extraction_all_amp16.csv` |
+| Macenko normalisation times per WSI (Section 3.4) | `results/colab_original/timing/macenko_summary.csv` |
+| Inference benchmark on a synthetic bag (K = 57,850) | `results/colab_original/revisi1/C10_kompleksitas_inferensi_7e86caa80d12.json`, `.csv` |
+| Original Colab notebook (repeated CV: cell 49; inference benchmark: cell 45) | `notebooks/00_colab_original_EGFR_DenseNet201_ABMIL.ipynb` |
+
+### Notes
+- **Repeated CV cohort.** Repeated CV used `RepeatedStratifiedKFold` over all 200 WSIs (160 development + 40 hold-out cases). It is a secondary analysis: the final model and the hold-out test did not use the repeated-CV models.
+- **Nested CV: 30 configurations, 31 evaluations.** Each outer fold searched the same 30 configurations as the original selection. The configuration shared by S1 and the tuning grid was trained twice, giving 31 evaluations; both evaluations gave identical AUROCs in every outer fold (`hasil_revisi/nested/nested_history.csv`). The original search reused the S1 result instead (30 evaluations).
+- **Shared stain reference.** A single Macenko reference, built from development slides, was used for all CV, nested-CV and hold-out features. The nested-CV estimate is conditional on this shared preprocessing.
+- **Timing.** Macenko normalisation ran on a CPU server, several slides in parallel; 491 s per WSI is the mean per-slide time (27.3 h summed, wall-clock not recorded). Feature extraction on a Tesla T4 started after all 200 Macenko archives were complete: 9.8 h GPU encoding + 4.6 h archive reads + 0.5 h saving = 15.0 h. The 150 selection trainings took 5,190 s (1.4 h) on an A100; the final model 34.4 s; hold-out inference 0.18 s for 40 slides (4.6 ms per slide).
+
 ## Repository Structure
 
 ```text

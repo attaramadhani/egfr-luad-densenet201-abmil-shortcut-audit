@@ -1,0 +1,11 @@
+Tahap,Waktu,Peak VRAM
+Praproses: tissue detection,4 s/WSI (total 0.2 jam),-
+Praproses: stain normalization Macenko,491 s/WSI (total 27.3 jam),-
+Praproses TOTAL,TIDAK LENGKAP - log tahap ini belum ada / tak mencakup semua WSI: ekstraksi patch + quality filtering,-
+Ekstraksi fitur DenseNet201: komputasi GPU,"176.6 s/WSI (total 35319 s; 11,579,207 patch; 328 patch/s GPU)",778 MB
+  menunggu data (baca zip Drive + decode),83.6 s/WSI (total 16716 s),-
+  simpan checkpoint ke Drive,9.6 s/WSI (total 1918 s),-
+Training ABMIL 5-fold (config final),50.5 s/fold (total 252 s),44575 MB
+Training ABMIL seluruh S1+tuning+S2,"34.6 s/fold (total 5190 s, 150 fold)",44575 MB
+Training final (160 case),34.4 s,44569 MB
+Pengujian hold-out (40 case),0.18 s,43717 MB

@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software or the revision audit scripts, please cite it as below."
 title: "Shortcut-Audited EGFR Mutation Prediction from Lung Adenocarcinoma Slides Using Frozen DenseNet201"
 type: software
-version: "1.1.0"
-date-released: "2026-12-11"
+version: "1.1.1"
+date-released: "2026-12-20"
 license: MIT
 url: "https://github.com/attaramadhani/egfr-luad-densenet201-abmil-shortcut-audit"
 repository-code: "https://github.com/attaramadhani/egfr-luad-densenet201-abmil-shortcut-audit"
