@@ -1,8 +1,10 @@
 # Shortcut-Audited EGFR Mutation Prediction from Lung Adenocarcinoma Slides Using Frozen DenseNet201
 
-Code, manifests, configuration, and revision audit scripts for the manuscript *"Shortcut-Audited EGFR Mutation Prediction from Lung Adenocarcinoma Slides Using Frozen DenseNet201"* (Setiawan, Romadhoni, Alfaini, Putri, Ramadhani; submitted to the *International Journal of Intelligent Engineering and Systems*, Paper ID **20267960**).
+Code, manifests, configuration, and revision audit scripts for the manuscript *"Shortcut-Audited EGFR Mutation Prediction from Lung Adenocarcinoma Slides Using Frozen DenseNet201"* (Setiawan, Tri Hida, Romadhoni, Alfaini, Putri; submitted to the *International Journal of Intelligent Engineering and Systems*, Paper ID **20267960**).
 
-Repository: <https://github.com/attaramadhani/egfr-luad-densenet201-abmil-shortcut-audit>
+Repository: <https://github.com/attaramadhani/egfr-luad-densenet201-abmil-shortcut-audit>  
+Zenodo Concept DOI (latest version): <https://doi.org/10.5281/zenodo.25075239>  
+Published Release Archive: **v1.1.0** — <https://doi.org/10.5281/zenodo.25075240> *(**v1.1.1** prepared on `main`, awaiting GitHub release publication for new version DOI)*
 
 ## Authors & Affiliations
 
@@ -57,21 +59,22 @@ All deterministic GPU experiments (`P5`, `P11`, `P3`, `P10`) ran on a single GPU
 
 | Manuscript result | File |
 |---|---|
-| Repeated 5×5 CV, early stopping vs 21 epochs (Section 3.2, Fig. 2) | `results/colab_original/revisi1/C3_repeated_cv_7e86caa80d12.json`, `C3_repeated_cv_per_fold_7e86caa80d12.csv` |
-| Patients per repeated-CV fold | `results/colab_original/revisi1/C3_repeated_cv_folds.csv` |
-| Site-preserved CV (Section 3.2, Fig. 2) | `results/colab_original/revisi1/C1_site_preserved_cv_7e86caa80d12.json`, `.csv` |
-| Selection-training times (`fold_time_s`, Section 3.4) | `results/colab_original/cv_results_7e86caa80d12.json` |
-| Final-model, hold-out and preprocessing times (Section 3.4) | `results/colab_original/timing/efisiensi_komputasi_7e86caa80d12.csv` |
-| Feature-extraction times per WSI (Section 3.4) | `results/colab_original/timing/timings_extraction_all_amp16.csv` |
-| Macenko normalisation times per WSI (Section 3.4) | `results/colab_original/timing/macenko_summary.csv` |
-| Inference benchmark on a synthetic bag (K = 57,850) | `results/colab_original/revisi1/C10_kompleksitas_inferensi_7e86caa80d12.json`, `.csv` |
-| Original Colab notebook (repeated CV: cell 49; inference benchmark: cell 45) | `notebooks/00_colab_original_EGFR_DenseNet201_ABMIL.ipynb` |
+| Repeated 5×5 CV, early stopping vs 21 epochs (Section 3.2, Fig. 2) | [`results/colab_original/revisi1/C3_repeated_cv_7e86caa80d12.json`](results/colab_original/revisi1/C3_repeated_cv_7e86caa80d12.json), [`C3_repeated_cv_per_fold_7e86caa80d12.csv`](results/colab_original/revisi1/C3_repeated_cv_per_fold_7e86caa80d12.csv) |
+| Patients & validation probabilities per repeated-CV fold (`2,000` rows: `mode, repeat, fold, case_id, val_prob`) | [`results/colab_original/revisi1/C3_repeated_cv_folds.csv`](results/colab_original/revisi1/C3_repeated_cv_folds.csv) |
+| Site-preserved CV (Section 3.2, Fig. 2) | [`results/colab_original/revisi1/C1_site_preserved_cv_7e86caa80d12.json`](results/colab_original/revisi1/C1_site_preserved_cv_7e86caa80d12.json), [`C1_site_preserved_cv_7e86caa80d12.csv`](results/colab_original/revisi1/C1_site_preserved_cv_7e86caa80d12.csv) |
+| Selection-training times (`fold_time_s`, 30 configs × 5 folds, Section 3.4) | [`results/colab_original/cv_results_7e86caa80d12.json`](results/colab_original/cv_results_7e86caa80d12.json) |
+| Final-model, hold-out and preprocessing times (Section 3.4) | [`results/colab_original/timing/efisiensi_komputasi_7e86caa80d12.csv`](results/colab_original/timing/efisiensi_komputasi_7e86caa80d12.csv) |
+| Feature-extraction times per WSI (`Tesla T4`, `amp16`, Section 3.4) | [`results/colab_original/timing/timings_extraction_all_amp16.csv`](results/colab_original/timing/timings_extraction_all_amp16.csv) |
+| Macenko normalisation times per WSI (sanitized columns, Section 3.4) | [`results/colab_original/timing/macenko_summary.csv`](results/colab_original/timing/macenko_summary.csv) |
+| Inference benchmark on a synthetic bag (`K = 57,850`, `A100`) | [`results/colab_original/revisi1/C10_kompleksitas_inferensi_7e86caa80d12.json`](results/colab_original/revisi1/C10_kompleksitas_inferensi_7e86caa80d12.json), [`C10_kompleksitas_inferensi_7e86caa80d12.csv`](results/colab_original/revisi1/C10_kompleksitas_inferensi_7e86caa80d12.csv) |
+| Original Colab notebook (sanitized; repeated CV: cell 49; inference benchmark: cell 45) | [`notebooks/00_colab_original_EGFR_DenseNet201_ABMIL.ipynb`](notebooks/00_colab_original_EGFR_DenseNet201_ABMIL.ipynb) |
 
 ### Notes
-- **Repeated CV cohort.** Repeated CV used `RepeatedStratifiedKFold` over all 200 WSIs (160 development + 40 hold-out cases). It is a secondary analysis: the final model and the hold-out test did not use the repeated-CV models.
-- **Nested CV: 30 configurations, 31 evaluations.** Each outer fold searched the same 30 configurations as the original selection. The configuration shared by S1 and the tuning grid was trained twice, giving 31 evaluations; both evaluations gave identical AUROCs in every outer fold (`hasil_revisi/nested/nested_history.csv`). The original search reused the S1 result instead (30 evaluations).
+- **Repeated CV cohort.** Repeated CV used `RepeatedStratifiedKFold` over all 200 WSIs (160 development + 40 hold-out cases). It is a secondary analysis: the final model and the hold-out test did not use the repeated-CV models. Every `(mode, repeat)` pair in `C3_repeated_cv_folds.csv` (10/10 pairs: `es`/`fixed` × repeats 1–5) contains **200** unique validation `case_id`s, including all **40/40** hold-out cases.
+- **Nested CV: 30 configurations, 31 evaluations.** Each outer fold searched the same 30 configurations as the original selection. The configuration shared by S1 and the tuning grid was trained twice, giving 31 evaluations; both evaluations gave identical AUROCs in every outer fold (`hasil_revisi/nested/nested_history.csv`, verified across folds 0–4). The original search reused the S1 result instead (30 evaluations).
 - **Shared stain reference.** A single Macenko reference, built from development slides, was used for all CV, nested-CV and hold-out features. The nested-CV estimate is conditional on this shared preprocessing.
-- **Timing.** Macenko normalisation ran on a CPU server, several slides in parallel; 491 s per WSI is the mean per-slide time (27.3 h summed, wall-clock not recorded). Feature extraction on a Tesla T4 started after all 200 Macenko archives were complete: 9.8 h GPU encoding + 4.6 h archive reads + 0.5 h saving = 15.0 h. The 150 selection trainings took 5,190 s (1.4 h) on an A100; the final model 34.4 s; hold-out inference 0.18 s for 40 slides (4.6 ms per slide).
+- **Timing & inference measurements.** Macenko normalisation ran on a CPU server, several slides in parallel; `491 s` per WSI (`490.95 s` exact mean in `macenko_summary.csv`, `200/200` status `OK`) is the mean per-slide time (`98,189.5 s` = `27.3 h` summed, wall-clock not recorded). Feature extraction on a `Tesla T4` started after all 200 Macenko archives were complete: `35,318.99 s` (`9.81 h`) GPU encoding (`t_gpu_s`) + `16,716.11 s` (`4.64 h`) archive reads/decoding (`t_wait_s`) + `1,917.87 s` (`0.53 h`) saving `.pt` features (`t_save_s`) = `53,952.97 s` (`14.99 h ≈ 15.0 h`). The 150 selection trainings in `cv_results_7e86caa80d12.json` took `5,189.55 s` (`5,190 s` / `1.44 h ≈ 1.4 h`, mean `34.60 s/fold`) on an `NVIDIA A100-SXM4-80GB`; the final model took `34.36 s` (`34.4 s`). For inference per slide, two distinct measurements are logged: `4.56 ms/slide` (`0.1824 s / 40` actual hold-out WSIs in `checkpoints/colab_original/final_result_7e86caa80d12.json`) and `4.30 ms/slide` (`4.2968 ms` synthetic bag benchmark `K = 57,850` in `C10_kompleksitas_inferensi_7e86caa80d12.json`).
+- **Sanitization & excluded files.** In `notebooks/00_colab_original_EGFR_DenseNet201_ABMIL.ipynb` (`73` cells), outputs containing private Google Drive paths (cells `3, 5, 7, 29, 43, 47, 51, 57, 64`) and oversized embedded image output (cell `66`) were cleared while preserving cell `45` (`C10`) and cell `49` (`C3`) with their printed outputs; no tokens or credentials remain. `macenko_summary.csv` retains only `slide, status, patches_in, norm_patch, norm_slide_fallback, dropped, label, split, time_sec`. Large or restricted files (`rev_cache_7e86caa80d12.json`, `.svs` WSIs, patch ZIPs, `.pt` feature bags, and UNI model weights) are intentionally not stored in GitHub.
 
 ## Repository Structure
 
@@ -92,12 +95,35 @@ revision/
   egfr_revision_training.py  # GPU revision experiments (nested_cv with resume, region_removal, fixed_k)
   hooks.py                   # Adapter connecting egfr_revision_training.py to src/train.Exp
 notebooks/
+  00_colab_original_EGFR_DenseNet201_ABMIL.ipynb  # Sanitized original Colab notebook (C10: cell 45, C3: cell 49)
   01_pipeline_utama.ipynb    # RunPod runner: env, gerbang Fase 1, ekspor P1/P2/P7, UNI (P10)
   02_revisi_ijies.ipynb      # RunPod runner: P5, statistik, Fig. 3, P11, P3
+scripts/
+  runpod_setup.sh            # Environment setup, dependencies, and tests on RunPod
+  runpod_sync_data.sh        # Sync features/cache from Google Drive to /workspace/data
+  runpod_backup_results.sh   # Backup RunPod results to Google Drive
+  drive_copy_to_target.sh    # Helper for copying data between Drive folders
+  make_zip_index.py          # Generate zip_index.csv for feature-only mode
+  check_macenko_reference.py # Optional Macenko reference verification
+  run_stage.py               # Stage runner (env, det_check, p5, stats, p11, p3, export_uni)
 manifests/                   # cases.csv, labels.csv, exclusions.csv, patients.csv, labels_metadata.json, reference_params.npz
-results/                     # Exported prediction CSVs, 30-config CV table, baselines, matching sets
-checkpoints/                 # Lightweight ABMIL state_dicts (~2 MB each; no WSI/patch/UNI weights)
-hasil_revisi/                # Revision CSV/JSON/PNG outputs
+results/
+  colab_original/            # Legacy Colab predictions (cv_30configs_per_fold.csv, cv_results_7e86caa80d12.json,
+                             #   oof_pred.csv, holdout_pred.csv, holdout_predictions_7e86caa80d12.csv,
+                             #   C2_holdout_predictions_7e86caa80d12.csv, C5_oof_predictions_7e86caa80d12.csv,
+                             #   baselines_pred.csv, matching_sets.csv, fixedk_colab_mean_pred.csv, patients.csv)
+    revisi1/                 # C1_site_preserved_cv_*, C3_repeated_cv_*, C3_repeated_cv_folds.csv, C10_kompleksitas_inferensi_*
+    timing/                  # efisiensi_komputasi_7e86caa80d12.csv, timings_extraction_all_amp16.csv, macenko_summary.csv
+  dense_runpod_oof_pred.csv  # Deterministic RunPod DenseNet201 OOF predictions (seeds 42–44)
+  uni_oof_pred.csv           # Deterministic RunPod UNI OOF predictions (seeds 42–44)
+  fixedk_pred.csv            # Fixed-K Monte Carlo × seed predictions (K = 2,000)
+  fullbag_oof_seeds.csv      # Matched full-bag OOF predictions (seeds 42–44)
+  runpod_retrain_s42/        # Deterministic RunPod DenseNet201 seed-42 verification outputs
+  runpod_uni_det/            # Deterministic RunPod UNI 5-seed hold-out predictions
+checkpoints/                 # Lightweight ABMIL state_dicts (~1–2 MB each; no WSI/patch/UNI weights)
+  colab_original/            # final_model_7e86caa80d12.pt, final_result_7e86caa80d12.json, SIGNATURE_7e86caa80d12.txt
+  runpod_det/                # Deterministic ABMIL UNI checkpoints (abmil_uni_s42..46.pt)
+hasil_revisi/                # Revision CSV/JSON/PNG outputs (nested/, region_removal/, Fig3_revised.png, Fig4_revised.png)
 tests/                       # Unit tests (ABMIL equivalence, P7 perm/boot, P4/P5, P8 plots, P3/P11)
 ```
 
@@ -136,9 +162,14 @@ python scripts/run_stage.py --stage stats
 
 Status tiap tahap: `hasil_revisi/stage_status.json`. Notebook `notebooks/01_*.ipynb` dan `02_*.ipynb` memanggil tahap yang sama.
 
+## Releases
+
+- **v1.1.0** (`2026-12-11`, DOI: [`10.5281/zenodo.25075240`](https://doi.org/10.5281/zenodo.25075240)): Complete P1–P11 revision replication package (31-evaluation nested CV, shortcut baselines, fixed-K controls, region removal, paired UNI vs DenseNet201 OOF/hold-out, publication figures, and metadata).
+- **v1.1.1** (`2026-12-20`, prepared on `main`): Adds second-round revision verification logs (`C1` site-preserved CV, `C3` repeated 5×5 CV + patient-level `C3_repeated_cv_folds.csv`, `C10` inference benchmark, `cv_results_7e86caa80d12.json`, `efisiensi_komputasi_7e86caa80d12.csv`, `timings_extraction_all_amp16.csv`, sanitized `macenko_summary.csv`, and sanitized `notebooks/00_colab_original_EGFR_DenseNet201_ABMIL.ipynb`).
+
 ## Citation
 
-See [`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json).
+See [`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json). Concept DOI (always resolves to the latest Zenodo release): [`10.5281/zenodo.25075239`](https://doi.org/10.5281/zenodo.25075239).
 
 ## License
 
